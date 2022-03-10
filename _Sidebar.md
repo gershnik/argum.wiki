@@ -1,3 +1,6 @@
-[[Home]] \
-[[Basics]] \
-[[Adding Help]]
+**[[Home]]**
+---
+**[[Basics]]**
+---
+**[[Adding Help]]**
+---
