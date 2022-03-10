@@ -1,3 +1,4 @@
 **[[Home]]** \
 **[[Basics]]** \
-**[[Adding Help]]**
+**[[Adding Help]]** \
+**[[Defining Options]] **
