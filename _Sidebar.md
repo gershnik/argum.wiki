@@ -2,4 +2,5 @@
 **[[Basics]]** \
 **[[Adding Help]]** \
 **[[Defining Options]]** \
-**[[Positional Arguments]]**
+**[[Positional Arguments]]** \
+**[[Reporting errors from handlers]] **
