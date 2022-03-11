@@ -1,4 +1,5 @@
 **[[Home]]** \
 **[[Basics]]** \
 **[[Adding Help]]** \
-**[[Defining Options]]**
+**[[Defining Options]]** \
+**[[Positional Arguments]]**
