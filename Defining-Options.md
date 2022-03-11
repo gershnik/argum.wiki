@@ -1,3 +1,5 @@
+## General
+
 Defining options is conceptually very simple. You need to create and configure an `Option` (or `WOption`) object and add it to a parser via its `add()` method. An option definition consists of:
 
 * A set of names such as: `"-C", "--cd", "--directory"`. The names are the only required part of an option, so they must be passed in the constructor. Order of names doesn't matter except for which one is the **first one**. The first name (also called the _main name_) is used as the identifier of the option when it needs to be referred to in other contexts. It is also the one displayed in the usage string (produced by `formatUsage`). All names are shown in help (produced by `formatHelp`). Names must start with one of the option prefixes configured for the parser.
@@ -41,6 +43,8 @@ options:
   --name NAME, -n NAME some kind of name
 
 ``` 
+
+## Quantifiers
 
 The `occurs()` call takes a `Quantifier` object that specifies minimum and maximum number of times the option can occur. There are some predefined quantifiers such as: `zeroOrOneTime` or `neverOrOnce` (both mean the same), `oneTime` or `once`, `zeroOrMoreTimes` (this is the default for options) and `oneOrMoreTimes` or `onceOrMore`. These generally cover most common scenarios. For anything else you can pass a 
 `Quantifer(min, max)`. To specify "unlimited" for max pass `Quantifer::infinity`.
@@ -99,5 +103,10 @@ options:
 
 ```
 
+## Further reading
+
+[[Reporting errors from handlers]]
+[[Parsing common data types]]
+[[Validation]]
 
  
