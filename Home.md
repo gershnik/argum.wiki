@@ -3,4 +3,5 @@ Welcome to the Argum wiki!
 This is work in progress. Currently available:
 
 [[Basics]] \
-[[Adding Help]]
+[[Adding Help]] \
+[[Defining Options]]
