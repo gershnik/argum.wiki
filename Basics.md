@@ -1,3 +1,5 @@
+## General
+
 The basic structure of using Argum parser is as follows
 
 * Create a parser
@@ -60,7 +62,6 @@ is or whether it should be taken from `argv[0]`. It is common to use `argv[0]` b
 gory details of what can happen if you do.
 
 In addition to standard `what()` method that can be used to display error information `ParsingException` also has the `message()` method, used above. The difference between the two is that `message()` returns a `string_view` and has a `wchar_t` counterpart. Here is the same code for Windows `wmain()` that uses `wchar_t` throughout.
-In what follows we will also omit the `#include` and `using namespace` parts - these are assumed throughout this tutorial.
 
 ```cpp
 int wmain(int argc, wchar_t * argv[]) {
@@ -78,7 +79,20 @@ int wmain(int argc, wchar_t * argv[]) {
 ```
 
 Note the `W` prefix on `Parser` and `ParsingException`. Argum follows the same pattern as `std::string`/`std::wstring` in this respect. 
-The rest of the examples in this tutorial will be using narrow `char`s for simplicity. You can always convert them to `wchar_t` by simple substitution of `W` prefixes and adding `L` to strings.
+Most of the examples in this wiki are using narrow `char`s for simplicity. You can always convert them to `wchar_t` by simple substitution of `W` prefixes and adding `L` to strings.
+
+## Exception safety
+
+In general `Parser` doesn't itself emit exceptions, **except** (pun not intended) to report errors in command line being parsed. All other problems such as invalid arguments passed by you result in `assert` in debug mode and `std::terminate` in release. However, various standard library facilities can throw exceptions that will propagate out of `Parser` methods.
+
+With this in mind:
+
+* Non-const methods of parser provide **basic** exception safety guarantee. If an exception is thrown the only safe thing to do is to destroy the parser object. (There is no `clear` or `reset` method to bring it to a known state).
+* Const methods, notably `parse`, provide **strong** exception safety guarantee. If an exception is thrown the state of the parser is unchanged
+
+## Thread safety
+
+`Parser` class provides standard Posix thread safety. Non-const ("write") methods must not be called simultaneously from multiple threads. Const ("read") methods can be safely called concurrently.
 
 <!-- References -->
 
