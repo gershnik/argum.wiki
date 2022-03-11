@@ -31,7 +31,7 @@ parser.add(
     }));
 ```
 
-Note that the configuration methods can be conveniently chained together. Assuming nothing else, other than [help](Adding Help) option is defining running this program will produce:
+Note that the configuration methods can be conveniently chained together. Assuming nothing else, other than [[help|Adding Help]] option is defining running this program will produce:
 ```console
 $ ./prog --help                                         
 Usage: ./prog [--help] --name NAME
