@@ -12,7 +12,50 @@ Argum provides a simple and extensible framework for aggregate validation.
 
 To perform aggregate validation you add one or more _validators_ to a parser. A validator is a function object that takes one argument of type `const ParsingValidationData<Char> &` and returns a boolean value. If it returns true, the validation is successful. Otherwise, validation is considered to have failed and a `Parser::ValidationError` is thrown.
 All added validators are executed in turn after parser finishes processing the command line. (You can observe that this means that their outcomes are logically AND-ed).
+
 This might seem to be very simple but where the power comes from is the fact that, being boolean predicates, validators can be combined into compound expressions using Boolean algebra.
+
+While you can, if desired, write your own custom validators there is a large number of pre-defined validators provided that should (hopefully) cover most common scenarios. The predefined validators for options are returned by functions listed below. In all of them, `name` stands for the option's _main name_, e.g. the first argument of the `Option` constructor (see [[Defining Options]])
+
+| Function                                 | Semantics 
+| --------------------                     | -------------
+| `optionPresent(name)`                    | the option was specified at least once. equivalent to `optionOccursAtLeast(name, 1)`
+| `optionAbsent(name)`                     | the option was not specified
+| `optionOccursAtLeast(name, count)`       | number of option occurrences >= count
+| `optionOccursAtMost(name, count)`        | number of option occurrences <= count
+| `optionOccursMoreThan(name, count)`      | number of option occurrences > count
+| `optionOccursLessThan(name, count)`      | number of option occurrences < count
+| `optionOccursExactly(name, count)`       | number of option occurrences == count
+| `optionDoesntOccurExactly(name, count)`  | number of option occurrences != count
+
+Similarly for positionals the following functions exist. Here `name` stands for the `Positional` constructor argument (see [[Positional Arguments]])
+
+| Function                                     | Semantics 
+| --------------------                         | -------------
+| `positionalPresent(name)`                    | the positional was specified at least once. equivalent to `positionalOccursAtLeast(name, 1)`
+| `positionalAbsent(name)`                     | the positional was not specified
+| `positionalOccursAtLeast(name, count)`       | number of positional occurrences >= count
+| `positionalOccursAtMost(name, count)`        | number of positional occurrences <= count
+| `positionalOccursMoreThan(name, count)`      | number of positional occurrences > count
+| `positionalOccursLessThan(name, count)`      | number of positional occurrences < count
+| `positionalOccursExactly(name, count)`       | number of positional occurrences == count
+| `positionalDoesntOccurExactly(name, count)`  | number of positional occurrences != count
+
+All of these return validators of an unspecified type. These (and any other) validators can be combined using the following expressions
+
+| Expression                                 | Semantics 
+| --------------------                       | -------------
+| `!validator`                                 | negation. E.g. `!optionPresent(name)` is equivalent to `optionAbsent(name)`
+| `oppositeOf(validator)`                      | same as `!validator` but spelled out
+| `v1 && v2`                                   | AND of both validators just like the operator implies
+| `allOf(v1, v2, ...)`                         | same as `&&` but allows more than 2 arguments
+| `v1 \|\| v2`                                 | OR of both validators just like the operator implies
+| `anyOf(v1, v2, ...)`                         | same as `\|\|` but allows more than 2 arguments
+| `noneOf(v1, v2, ...)`                        | same as !anyOf(v1, v2, ...). True if none of v1, v2, ... is true
+| `onlyOneOf(v1, v2, ...)`                     | true if one and only one of v1, v2, ... is true. Note that this is equivalent to XOR only for 2 operands
+| `oneOrNoneOf(v1, v2, ...)`                   | true if either exactly one or none of the v1, v2, ... is true
+| `allOrNoneOf(v1, v2, ...)`                   | true if either all or none of the v1, v2, ... is true
+
 
 
 
