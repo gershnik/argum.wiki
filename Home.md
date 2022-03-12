@@ -7,7 +7,7 @@ This is work in progress. Currently available:
 [[Defining Options]] \
 [[Positional Arguments]] \
 [[Reporting errors from handlers]] \
-[[Parsing common data types]]** \
+[[Parsing common data types]] \
 [[Validation]] \
 [[Depending on Order]] \
 [[Subcommands]]  
