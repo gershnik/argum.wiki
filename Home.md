@@ -6,4 +6,8 @@ This is work in progress. Currently available:
 [[Adding Help]] \
 [[Defining Options]] \
 [[Positional Arguments]] \
-[[Reporting errors from handlers]]
+[[Reporting errors from handlers]] \
+[[Parsing common data types]]** \
+[[Validation]] \
+[[Depending on Order]] \
+[[Subcommands]]  
