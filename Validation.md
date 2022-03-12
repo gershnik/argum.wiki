@@ -125,8 +125,49 @@ parser.addValidator([](const ValidationData & data) {
         if (optionPresent("-a1")(data))
             return optionPresent("-b1")(data);
         return true;
-    }
+    },
     "if -a1 is specified then -b1 must be specified also"
+);
+```
+
+## Custom conditions
+
+Finally, let's see how validators can be used to enforce completely custom condition that has nothing to do with argument presence.
+Here is an example that enforces both positional arguments being either files or directories:
+
+```cpp
+std::filesystem::path src;
+std::filesystem::path dst;
+
+parser.add(
+    Positional("source").
+    help("Source file or directory. Must exist").
+    handler([&](const std::string_view & value) { 
+        src = value;
+}));
+parser.add(
+    Positional("destination").
+    help("Destination file or directory. Must exist and be a file"
+         " if the source is a file and a directory if the source is a directory").
+    handler([&](const std::string_view & value) { 
+        dst = value;
+}));
+parser.addValidator([&](const ValidationData &) {
+        return exists(src);
+    },
+    "source must exist"
+);
+parser.addValidator([&](const ValidationData &) {
+        return exists(dst);
+    },
+    "destination must exist"
+);
+parser.addValidator([&](const ValidationData &) {
+        auto srcIsDir = is_directory(src);
+        auto dstIsDir = is_directory(dst);
+        return (srcIsDir && dstIsDir) || (!srcIsDir && !dstIsDir);
+    },
+    "either both source and destination must be files or both must be directories"
 );
 ```
 
