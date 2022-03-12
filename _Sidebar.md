@@ -1,4 +1,5 @@
-**[[Home]]** \
+* **[[Home]]** \
+* Usage Guide \
 **[[Basics]]** \
 **[[Adding Help]]** \
 **[[Defining Options]]** \
