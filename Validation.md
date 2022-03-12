@@ -10,7 +10,7 @@ Argum provides a simple and extensible framework for aggregate validation.
 
 ## Validators
 
-To perform aggregate validation you add one or more _validators_ to a parser. A validator is a function object that takes one argument of type `const ParsingValidationData<Char> &` and returns a boolean value. If it returns true, the validation is successful. Otherwise, validation is considered to have failed and a `Parser::ValidationError` is thrown.
+To perform aggregate validation you add one or more _validators_ to a parser. A validator is a function object that takes one argument of type `const ValidationData &` (or `const WValidationData &`) and returns a boolean value. If it returns true, the validation is successful. Otherwise, validation is considered to have failed and a `Parser::ValidationError` is thrown.
 All added validators are executed in turn after parser finishes processing the command line. (You can observe that this means that their outcomes are logically AND-ed).
 
 This might seem to be very simple but where the power comes from is the fact that, being boolean predicates, validators can be combined into compound expressions using Boolean algebra.
@@ -51,12 +51,16 @@ All of these return validators of an unspecified type. These (and any other) val
 | `allOf(v1, v2, ...)`                         | same as `&&` but allows more than 2 arguments
 | `v1 \|\| v2`                                 | OR of both validators just like the operator implies
 | `anyOf(v1, v2, ...)`                         | same as `\|\|` but allows more than 2 arguments
-| `noneOf(v1, v2, ...)`                        | same as !anyOf(v1, v2, ...). True if none of v1, v2, ... is true
+| `noneOf(v1, v2, ...)`                        | same as `!anyOf(v1, v2, ...)`. True if none of v1, v2, ... is true
 | `onlyOneOf(v1, v2, ...)`                     | true if one and only one of v1, v2, ... is true. Note that this is equivalent to XOR only for 2 operands
 | `oneOrNoneOf(v1, v2, ...)`                   | true if either exactly one or none of the v1, v2, ... is true
 | `allOrNoneOf(v1, v2, ...)`                   | true if either all or none of the v1, v2, ... is true
 
+With these described, let's see some examples:
 
+```cpp
+
+```
 
 
  
