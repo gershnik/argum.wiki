@@ -1,5 +1,5 @@
-* **[[Home]]** \
-* Usage Guide \
+* **[[Home]]** 
+* **Usage Guide** \
 **[[Basics]]** \
 **[[Adding Help]]** \
 **[[Defining Options]]** \
@@ -10,3 +10,8 @@
 **[[Depending on order]]** \
 **[[Subcommands]]**  \
 **[[Response files]]**
+* **Advanced** \
+**[[Syntax Description]]** \
+**[[Customizing syntax]]** \
+**[[Customizing usage and help]]** \
+**[[Localization]]**
