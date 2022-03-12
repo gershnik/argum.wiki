@@ -56,11 +56,78 @@ All of these return validators of an unspecified type. These (and any other) val
 | `oneOrNoneOf(v1, v2, ...)`                   | true if either exactly one or none of the v1, v2, ... is true
 | `allOrNoneOf(v1, v2, ...)`                   | true if either all or none of the v1, v2, ... is true
 
-With these described, let's see some examples:
+The final piece of the puzzle is the parser's `addValidator(validator, errorMessage)` method. It takes two arguments: the validator and the error message to produce if validation fails. The need for custom error message for the user is why you usually might want multiple separate `addValidator` calls rather than a single call with all validators `&&`-ed together.
+
+With these described, let's see some applications.
+
+## Groups and mutual exclusion
+
+Mutual exclusion and grouping - features that require special facilities in many other libraries - are really easy. 
+Here is an example.
 
 ```cpp
-
+parser.add(Option("-a1"));
+parser.add(Option("-a2"));
+parser.add(Option("-a3"));
+parser.add(Option("-b1"));
+parser.add(Option("-b2"));
+parser.add(Option("-b3"));
+parser.addValidator(
+    oneOrNoneOf(
+        anyOf(optionPresent("-a1"), optionPresent("-a2"), optionPresent("-a3")),
+        anyOf(optionPresent("-b1"), optionPresent("-b2"), optionPresent("-b3"))
+    ), 
+    "option groups (-a1, -a2, -a2) and (-b1, -b2, -b3) are mutually exclusive"
+);
 ```
 
+Note the usage of `oneOrNoneOf` rather than `onlyOneOf` above. It allows for _neither_ group to be specified - usually what you want with options. Use `onlyOneOf` if one of the groups must be present.
+
+Running this results in:
+
+```console
+$ ./prog
+$ ./prog -a1
+$ ./prog -a1 -a2
+$ ./prog -a1 -b2
+invalid arguments: option groups (-a1, -a2, -a2) and (-b1, -b2, -b3) are mutually exclusive
+Usage: ./prog [-a1] [-a2] [-a3] [-b1] [-b2] [-b3] [--help]
+```
+
+## If this, then that
+
+Rules like "if this option is specified, then that also must be" are pretty common in complicated command lines. You can concisely code this as:
+
+```cpp
+parser.add(Option("-a1"));
+parser.add(Option("-a2"));
+parser.add(Option("-b1"));
+parser.add(Option("-b2"));
+parser.addValidator(
+    !optionPresent("-a1") || optionPresent("-b1"), 
+    "if -a1 is specified then -b1 must be specified also"
+);
+```
+
+This uses the Boolean algebra identity that `if (a) b` being equivalent to `!a || b`.
+Running it produces:
+
+```console
+./prog -a1                                            
+invalid arguments: if -a1 is specified then -b1 must be specified also
+Usage: ./prog [-a1] [-a2] [-b1] [-b2] [--help]
+```
+
+Of course, if you prefer you could have coded the above with an explicit `if` like this:
+
+```cpp
+parser.addValidator([](const ValidationData & data) {
+        if (optionPresent("-a1")(data))
+            return optionPresent("-b1")(data);
+        return true;
+    }
+    "if -a1 is specified then -b1 must be specified also"
+);
+```
 
  
