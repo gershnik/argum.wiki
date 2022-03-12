@@ -59,7 +59,7 @@ ChoiceParser encodingChoices;
 
 encodingChoices.addChoice("default");
 encodingChoices.addChoice("base64");
-encodingChoices.addChoice("hex");
+encodingChoices.addChoice("hex", "binhex"); //alternative spellings
 parser.add(
     Option("--format").
     help("output file format"). 
@@ -73,16 +73,16 @@ This produces the following help output
 
 ```console
 $ ./prog --help                                         
-Usage: ./prog [--format {default, base64, hex}] [--help]
+Usage: ./prog [--format {default, base64, hex, binhex}] [--help]
 
 options:
-  --format {default, base64, hex}
+  --format {default, base64, hex, binhex}
                         output file format
   --help, -h            show this help message and exit
 
 $ ./prog --format foo
-invalid arguments: value "foo" is not one of the valid choices {default, base64, hex}
-Usage: ./prog [--format {default, base64, hex}] [--help]
+invalid arguments: value "foo" is not one of the valid choices {default, base64, hex, binhex}
+Usage: ./prog [--format {default, base64, hex, binhex}] [--help]
 ```
 
 <!-- References -->
