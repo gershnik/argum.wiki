@@ -4,4 +4,5 @@
 **[[Defining Options]]** \
 **[[Positional Arguments]]** \
 **[[Reporting errors from handlers]]** \
-**[[Parsing common data types]]** 
+**[[Parsing common data types]]** \
+**[[Validation]]** 
