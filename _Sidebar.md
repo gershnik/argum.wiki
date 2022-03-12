@@ -6,6 +6,6 @@
 **[[Reporting errors from handlers]]** \
 **[[Parsing common data types]]** \
 **[[Validation]]** \
-**[[Depending on Order]]** \
-**[[Subcommands]]**  
-
+**[[Depending on order]]** \
+**[[Subcommands]]**  \
+**[[Response files]]**
