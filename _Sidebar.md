@@ -5,4 +5,7 @@
 **[[Positional Arguments]]** \
 **[[Reporting errors from handlers]]** \
 **[[Parsing common data types]]** \
-**[[Validation]]** 
+**[[Validation]]** \
+**[[Depending on Order]]** \
+**[[Subcommands]]**  
+
