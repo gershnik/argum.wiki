@@ -34,7 +34,56 @@ Very similar to the above there is also `parseFloatingPoint<Type>` that can pars
 
 Very often an argument or option value must be a choice between different fixed options. The choices might map to some actual `enum` in application code or just be some fixed allowed values. To complicate matters, sometimes multiple command line choices (or alternative spellings) must map to a single entry in program code. 
 
-To deal with all that Argum provides `ChoiceParser` (and `WChoiceParser`) class. 
+In addition, when using choices you usually want them to be displayed in usage and help messages, ideally without any code duplication.
+
+To deal with all this complexity Argum provides `ChoiceParser` (and `WChoiceParser`) class. 
+
+You use it as follows
+
+* Construct an instance of `ChoiceParser` class specifying its overall settings. Available settings currently are:
+  * Whether the parser is case sensitive (default: no)
+  * Whether the parser should treat any unrecognized input as an "else clause" - an additional enumeration entry
+* Add possible choices. Each choice can have multiple alternative names.
+* Parse the input. The result is an index of the choice you added. If "else clause" is allowed any unmatched input will be returned as index of last choice + 1. Otherwise, unmatched input will throw `Parser::ValidationError` exception.
+* You can also ask the parser for syntax description that can be inserted into `argName` method of an `Optional` or used as a name of a `Positional`. This will list the choices in generated usage and help.
+
+Here is an example:
+
+```cpp
+enum Encoding { defaultEncoding, Base64, Hex };
+Encoding encoding;
+
+ChoiceParser encodingChoices;
+//this is equivalent to
+//ChoiceParser encodingChoices({.caseSensitive = false, .allowElse = false});
+
+encodingChoices.addChoice("default");
+encodingChoices.addChoice("base64");
+encodingChoices.addChoice("hex");
+parser.add(
+    Option("--format").
+    help("output file format"). 
+    argName(encodingChoices.description()).
+    handler([&](string_view value) {
+        encoding = Encoding(encodingChoices.parse(value));
+}));
+``` 
+
+This produces the following help output
+
+```console
+$ ./prog --help                                         
+Usage: ./prog [--format {default, base64, hex}] [--help]
+
+options:
+  --format {default, base64, hex}
+                        output file format
+  --help, -h            show this help message and exit
+
+$ ./prog --format foo
+invalid arguments: value "foo" is not one of the valid choices {default, base64, hex}
+Usage: ./prog [--format {default, base64, hex}] [--help]
+```
 
 <!-- References -->
 
