@@ -4,9 +4,7 @@ The way it works is that whenever a command line argument starts with a given pr
 
 Following its modular architecture Argum provides support for response files via a separate `ResponseFileReader` (and `WResponseFileReader`) class. You use it as follows:
 * Create an instance of `ResponseFileReader` giving it a prefix or prefixes to look for. 
-* Call its `expand` method on a range of command line arguments. 
-  * The range can be random access container or range of things convertible to `std::string_view`
-  * To get such a range from `arc, argv` there is a helper function `makeArgSpan` that returns an `std::span<const char *>` starting from `argv[1]` if `arc > 0` or an empty span otherwise
+* Call its `expand` method on a range of command line arguments. The range can be `argc,argv` or a random access container or a range of things convertible to `std::string_view`
 * The `expand` method processes the arguments, locates response files, if present, and substitutes their content.
   * This is done **recursively**, that is a response file can reference another response file
   * The output is `std::vector<std::string>` that can be directly passed to `Parser::parse`.
@@ -22,7 +20,7 @@ Putting it all together here is an example using default splitter
 Parser parser;
 ...
 try {
-   parser.parse(ResponseFileReader('@').expand(makeArgSpan(argc, argv)));   
+   parser.parse(ResponseFileReader('@').expand(argc, argv));   
 } catch (ParsingException & ex) {
    cerr << ex.message() << '\n';
    cerr << parser.formatUsage(progname) << '\n';
@@ -40,7 +38,7 @@ Parser parser;
 regex whitespace("\\s+");
 
 try {
-   parser.parse(ResponseFileReader('@').expand(makeArgSpan(argc, argv), 
+   parser.parse(ResponseFileReader('@').expand(argc, argv, 
                                                [&](string && line, auto dest){
         copy(sregex_token_iterator(line.begin(), line.end(), whitespace, -1), 
              sregex_token_iterator(), dest);
