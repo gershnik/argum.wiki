@@ -24,3 +24,7 @@ parser.add(
 
 Each time `--encoding` option is invoked it changes the `currentEncoding` which is used to populate subsequent entries for files.
 
+This is the most straightforward application of sequential nature of parsing. There is much more that can be done because __parser definitions themselves__ can be modified in a handler affecting how subsequent arguments will be processed. This is described in [[Subcommands]] page.
+
+
+
