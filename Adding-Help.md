@@ -57,3 +57,8 @@ Note the last invocation. The parser seem to have ignored the invalid arguments 
 What is very important to understand is that argument handlers are **invoked sequentially, as they are parsed** - not after the whole 
 command line was validated like most other parsers do. Thus when the handler for `--help` is invoked, the invalid arguments `foo` and `bar` haven't been handled yet. The `--help` handler we specified prints the help message and _exits the program_ so no error is ever discovered.
 
+## Further Reading
+
+[[Defining Options]] \
+[[Positional Arguments]]
+
