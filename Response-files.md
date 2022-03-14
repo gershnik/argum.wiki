@@ -11,8 +11,8 @@ Following its modular architecture Argum provides support for response files via
   * This is done **recursively**, that is a response file can reference another response file
   * The output is `std::vector<std::string>` that can be directly passed to `Parser::parse`.
 * You can optionally pass a `Splitter` object to the `expand` method. It will be used to decide how to split each response line into arguments.
-  * By default, if you don't pass a splitter each non empty line is trimmed of whitespace on both ends and used as a single argument
-  * The signature of a `Splitter` is `void (string && line, auto dest)`. The `dest` argument is some kind of output iterator. You copy/move the produced strings into it.
+  * By default, if you don't pass a splitter, each non empty line is trimmed of whitespace on both ends and used as a single argument
+  * The `Splitter` is function object that is invoked as `void (string && line, auto dest)`. The `dest` argument is some kind of output iterator. You copy/move the produced strings into it.
 * On any error locating or reading response files it throws `ResponseFileReader::Exception` derived from `ParsingException`. Thus `expand` should be called within parsing `try` block.
 
 Putting it all together here is an example using default splitter
