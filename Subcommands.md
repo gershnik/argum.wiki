@@ -275,7 +275,7 @@ int main(int argc, char * argv[]) {
 
     parser.add(switchPositional);
 
-    //the usual parser try/catch but use out method to format usage
+    //the usual parser try/catch but use our method to format usage
     try {
         parser.parse(argc, argv);
     } catch (ParsingException & ex) {
