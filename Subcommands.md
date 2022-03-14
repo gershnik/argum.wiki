@@ -1,4 +1,4 @@
-As described in the page about [[depending on order]], handlers for [[Defining options|options]] and [[positional arguments]] are invoked sequentially as the command line is being processed. Moreover, Argum allows you to modify its own definitions from inside a handler. Taken together these two facts allow you to easily define context sensitive or adaptive parsers without resorting to rigid constructs like subparsers.
+As described in the page about [[depending on order]], handlers for [[Defining Options|options]] and [[positional arguments]] are invoked sequentially as the command line is being processed. Moreover, Argum allows you to modify its own definitions from inside a handler. Taken together these two facts allow you to easily define context sensitive or adaptive parsers without resorting to rigid constructs like subparsers.
 
 The most familiar example of context sensitive command line is provided by utilities like `git` that have subcommand which generally have syntax like 
 ```
