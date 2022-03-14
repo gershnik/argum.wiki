@@ -1,4 +1,4 @@
-It is important to understand that invocation of handlers for [[Defining Options|options] and [[Positional Arguments|positional arguments] is done **sequentially** as they are parsed. You can use this fact to make semantics of command arguments dependent on their order. 
+It is important to understand that invocation of handlers for [[options|Defining Options] and [[positional arguments] is done **sequentially** as they are parsed. You can use this fact to make semantics of command arguments dependent on their order. 
 
 Consider a utility that accepts a list of files on command line to do something with. What needs to be done is affected by options. It is customary (e.g. as done by many compilers and linkers) in this case to have options apply only to files that _follow them_. This way user can specify different options for different files. Doing it with Argum is straightforward 
 
