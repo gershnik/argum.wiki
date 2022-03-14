@@ -9,7 +9,8 @@
 **[[Validation]]** \
 **[[Depending on order]]** \
 **[[Subcommands]]**  \
-**[[Response files]]**
+**[[Response files]]** \
+**[[Partial Parsing]]**
 * **Advanced** \
 **[[Syntax Description]]** \
 **[[Customizing syntax]]** \
