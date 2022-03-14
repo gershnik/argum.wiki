@@ -136,20 +136,20 @@ Finally, let's see how validators can be used to enforce completely custom condi
 Here is an example that enforces both positional arguments being either files or directories:
 
 ```cpp
-std::filesystem::path src;
-std::filesystem::path dst;
+filesystem::path src;
+filesystem::path dst;
 
 parser.add(
     Positional("source").
     help("Source file or directory. Must exist").
-    handler([&](const std::string_view & value) { 
+    handler([&](const string_view & value) { 
         src = value;
 }));
 parser.add(
     Positional("destination").
     help("Destination file or directory. Must exist and be a file"
          " if the source is a file and a directory if the source is a directory").
-    handler([&](const std::string_view & value) { 
+    handler([&](const string_view & value) { 
         dst = value;
 }));
 parser.addValidator([&](const ValidationData &) {
