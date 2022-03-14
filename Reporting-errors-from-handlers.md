@@ -25,3 +25,7 @@ Usage: ./prog [--help] destination
 
 Of course, you aren't limited to this way of handling errors. As an alternative, you can throw your own exception and handle it differently, or perhaps store the fact that error occurred somewhere and report it after parsing is complete. 
 
+## Further Reading
+[[Parsing common data types]] \
+[[Validation]]
+
