@@ -40,8 +40,10 @@ Parser parser;
 regex whitespace("\\s+");
 
 try {
-   parser.parse(ResponseFileReader('@').expand(makeArgSpan(argc, argv), [&](string && line, auto dest){
-        copy(sregex_token_iterator(line.begin(), line.end(), whitespace, -1), sregex_token_iterator(), dest);
+   parser.parse(ResponseFileReader('@').expand(makeArgSpan(argc, argv), 
+                                               [&](string && line, auto dest){
+        copy(sregex_token_iterator(line.begin(), line.end(), whitespace, -1), 
+             sregex_token_iterator(), dest);
    }));   
 } catch (ParsingException & ex) {
    cerr << ex.message() << '\n';
