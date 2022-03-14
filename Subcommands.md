@@ -6,6 +6,9 @@ git [common options] <command> [command specific options] [command specific argu
 ```
 Common options are always understood while command specific options depend on a given command. For such utilities it is also common to provide help for each individual command like `git help checkout` in addition to general help. 
 
+
+## Simple subcommand
+
 Coding something like this is, again, pretty straightforward with Argum. First a simplified example where help is obtained by `--help` either alone or after a command.
 
 ```cpp
@@ -122,5 +125,12 @@ options:
   --help, -h            show this help message and exit
   --option2, -o2        option 2
 
+```
+
+## Help as a subcommand
+
+Making `help` its own command is a bit tricker but also possible
+
+```cpp
 ```
  
