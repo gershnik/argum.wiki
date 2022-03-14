@@ -336,6 +336,9 @@ options:
 
 ```
 
-This is obviously just an example. In real production code you would probably want to use `ChoiceParser` for command (see [[Parsing common data types]]) and extend help with description of what the command does.
+As you can see, the main complexity here lies in dealing with the fact that `help` is itself a command and not an options and the resultant `help help` recursion.
+
+This code is obviously just an example. In real production code you would probably want to use `ChoiceParser` for command (see [[Parsing common data types]]) and extend help with description of what the command does. It is also often convenient to omit common options (especially if there are many of them) from individual commands help and usage. The code could be further simplified by encapsulating data used for `formatUsage` and `formatHelp` in a class of their own.
+
 
  
