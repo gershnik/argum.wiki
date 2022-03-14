@@ -13,6 +13,7 @@ This is work in progress. Currently available:
 * [[Depending on Order]]
 * [[Subcommands]]
 * [[Response files]]
+* [[Partial Parsing]]
 
 **Advanced**
 * [[Syntax Description]]
