@@ -252,16 +252,19 @@ int main(int argc, char * argv[]) {
                     //record command to provide help for
                     helpCommand = value;
                     if (value == "help") {
-                        //tricky: if this is "help help" add ourselves to the list of per-command positionals
+                        //add ourselves to the list of per-command positionals
+                        //in "help help" scenario
                         commandPositionals.emplace_back(helpTopic);
                     } else {
-                        //otherwise record per-command options and positionals for formatting
+                        //otherwise record per-command options and 
+                        //positionals for formatting
                         tie(commandOptions, commandPositionals) = configForCommand(value);
                     }
                 });
                 parser.add(helpTopic);
             } else {
-                //otherwise record per-command options and positionals for formatting and add them to parser
+                //otherwise record per-command options and positionals 
+                //for formatting and add them to parser
                 tie(commandOptions, commandPositionals) = configForCommand(value);
                 for(auto & opt: commandOptions)
                     parser.add(opt);
@@ -277,14 +280,20 @@ int main(int argc, char * argv[]) {
         parser.parse(argc, argv);
     } catch (ParsingException & ex) {
         cerr << ex.message() << '\n';
-        cerr << formatUsage(progname, commonOptions, switchPositional, command, commandOptions, commandPositionals) << '\n';
+        cerr << formatUsage(progname, commonOptions, switchPositional, 
+                            command, //we use actual command here
+                            commandOptions, commandPositionals) << '\n';
         return EXIT_FAILURE;
     }
 
     //if help is selected use our methods to format it
     if (command == "help") {
-        cout << formatUsage(progname, commonOptions, switchPositional, helpCommand, commandOptions, commandPositionals) << '\n';
-        cout << formatHelp(progname, commonOptions, switchPositional, helpCommand, commandOptions, commandPositionals) << '\n';
+        cout << formatUsage(progname, commonOptions, switchPositional, 
+                            helpCommand, //but the command for help here
+                            commandOptions, commandPositionals) << '\n';
+        cout << formatHelp(progname, commonOptions, switchPositional, 
+                           helpCommand, //and here
+                           commandOptions, commandPositionals) << '\n';
         return EXIT_SUCCESS;
     }
 
