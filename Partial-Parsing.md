@@ -56,4 +56,4 @@ Usage: ./prog [-a] [--help] <other arguments>
 
 Note the last output. When faced with `-ab` the parser cannot know whether it is user's attempt to pass an (invalid) argument `b` to option `-a` or two merged options `-a` and `-b` (the latter being unknown). It follows the first interpretation and reports an "extraneous argument" error. This is because it would be strange to merge both "outer" and "inner" arguments in the scenario of wrapped utility.
 
-Also note the usage of `HelpFormatter` to format non-standard help message. More info about `HelpFormatter` can be found in 
+Also note the usage of `HelpFormatter` to format non-standard help message. More info about `HelpFormatter` can be found in [[Customizing usage and help]] page.
