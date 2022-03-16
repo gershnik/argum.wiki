@@ -2,8 +2,8 @@
 * **Usage Guide** \
 **[[Basics]]** \
 **[[Adding Help]]** \
-**[[Defining Options]]** \
-**[[Positional Arguments]]** \
+**[[Defining options]]** \
+**[[Positional arguments]]** \
 **[[Reporting errors from handlers]]** \
 **[[Parsing common data types]]** \
 **[[Validation]]** \
