@@ -41,6 +41,12 @@ cout << "remaining: \"" << join(remaining.begin(), remaining.end(), " ") << "\"\
 The results of running such code are:
 
 ```console
+$ ./prog --help
+Usage: ./prog [-a] [--help] <other arguments>
+options:
+  -a          some kind of option
+  --help, -h  show this help message and exit
+
 $ ./prog       
 remaining: ""
 $ ./prog foo
