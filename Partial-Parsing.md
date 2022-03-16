@@ -23,7 +23,7 @@ parser.add(
     handler([&]() {
         HelpFormatter fomatter(parser, progname);
         cout << fomatter.formatUsage() << " <other arguments>\n";
-        cout << fomatter.formatHelp() << '\n';
+        cout << fomatter.formatHelp();
         exit(EXIT_SUCCESS);
 }));
 
