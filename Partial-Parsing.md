@@ -1,4 +1,4 @@
-Sometimes, when your command line utility wraps and invokes another, it's desirable to only partially parse command line. That is process arguments meant for your utility in the beginning and pass the rest to the wrapped one.
+Sometimes, when your command line utility wraps and invokes another, it's desirable to only partially parse command line. That is, to process arguments meant for your utility in the beginning of the command line and pass the rest to the wrapped one.
 
 Argum supports this scenario via `parseUntilUnknown` method of the `Parser` class. Unlike regular `parse` it, as the name implies, successfully finishes parsing when it encounters an unknown option or an unexpected positional argument. The rest of the command line arguments are returned as `std::vector<std::string>`.
 
