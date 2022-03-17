@@ -340,7 +340,7 @@ This code is obviously just an example. In real production code you would probab
 
 Finally very often with sophisticated command line syntaxes using multiple subcommands you really want a more elaborate help messages than the ones shown above. Perhaps you want special sections for different option types, or examples or something else. 
 
-In such case you will need to generate and format help content on your own. Argum can still help with chores like formatting argument syntax and laying out tables, if you want. See [[Customizing help and usage]] page for more details.
+In such case you will need to generate and format help content on your own. Argum can still help with chores like formatting argument syntax and laying out tables, if you want. See [[Customizing usage and help]] page for more details.
 
 
  
