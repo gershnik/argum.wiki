@@ -22,6 +22,7 @@ Thus `-a` is a short option and so is `-c`. However `-foo` isn't (more than one 
 A short option can have an *argument* either as a separate command line argument either:
 * directly following it: `-c arg` or 
 * attached to it: `-carg`. 
+
 In both cases the Argument is `arg`. 
 
 Multiple consequent short options can be concatenated together with one prefix. For example if `-c` and `-a` are both short options they can be specified:
@@ -32,6 +33,7 @@ Multiple consequent short options can be concatenated together with one prefix. 
 If short options are merged only the last one of the merged sequence can have an argument. Both
 * `-ca arg` and
 * `-caarg`
+
 mean option `-c` followed by `-a` with an argument `arg`
 
 ### Multi-short options
