@@ -42,6 +42,15 @@ void configureCommand2(Parser & parser) {
     }));
 }
 
+void configureCommand(Parser & parser, string_view command) {
+    if (command == "command1") 
+        configureCommand1(parser);
+    else if (command == "command2")
+        configureCommand2(parser);
+    else
+        throw Parser::ValidationError("invalid command: " + string(command));
+}
+
 int main(int arc, char * argv[]) {
     //global option
     string username;
@@ -51,19 +60,14 @@ int main(int arc, char * argv[]) {
         Option("--user", "-u").
         argName("USERNAME").
         help("username to use. this option is common to all commands").
-        handler([&](const std::string_view & value) { 
+        handler([&](string_view value) { 
             username = value;
     }));
     parser.add(
         Positional("command").
         help("command to perform").
-        handler([&](const std::string_view & value) { 
-            if (value == "command1") 
-                configureCommand1(parser);
-            else if (value == "command2")
-                configureCommand2(parser);
-            else 
-                throw Parser::ValidationError("invalid command: " + string(value));
+        handler([&](string_view value) { 
+            configureCommand(parser, value);
     }));
 
     ...
@@ -90,213 +94,94 @@ options:
 
 And similar for `command2`. This is obviously incorrect and misleading for a user. 
 
-Generally, this isn't a huge limitation because for a complicated command line like this you are likely to want to create custom help and usage messages anyway. Having said that it is possible to reuse Argum help machinery for this using low-level help formatting. You can find more details about custom formatting in [[Customizing usage and help]]. Using `HelpFormatter` class described there we can do the following
+To provide help in such scenario you need to use more advanced help machinery as described in more detail in [[Customizing usage and help]].
+
+Using `HelpFormatter` class described there we can do the following
 
 ## Subcommand with help
 
 ```cpp
-//return options and positionals for command1
-tuple<vector<Option>, vector<Positional>> configForCommand1() {
-    return {
-        vector<Option>{
-            Option("--option1", "-o1").
-                help("option 1").
-                handler([&]() { 
-                    //do something
-            })
-        },
-        vector<Positional>{
-            Positional("positional2").
-                help("some positional").
-                handler([&](const std::string_view & value) { 
-                    //do something
-            })
-        }
-    };
-}
-
-//return options and positionals for command2
-tuple<vector<Option>, vector<Positional>> configForCommand2() {
-    return {
-        vector<Option>{
-            Option("--option2", "-o2").
-                help("option 2").
-                handler([&]() { 
-                    //do something
-            })
-        },
-        vector<Positional>{
-            Positional("positional2").
-                help("another positional").
-                handler([&](const std::string_view & value) { 
-                    //do something
-            })
-        }
-    };
-}
-
-//return options and positionals for all commands except help
-tuple<vector<Option>, vector<Positional>> configForCommand(string_view command) {
-    if (command == "command1") 
-        return configForCommand1();
-    else if (command == "command2")
-        return configForCommand2();
-    
-    throw Parser::ValidationError("invalid command: " + string(command));
-}
-
-string formatUsage(
-    const string & progname, 
-    //common/global options
-    const vector<Option> & commonOptions, 
-    //the positional that performs command selection
-    const Positional & switchPositional,
-    //selected command if non-empty
-    const string & command, 
-    //options for selected command
-    const vector<Option> & commandOptions,
-    //positionals for selected command
-    const vector<Positional> & commandPositionals) {
-
-    
-    vector<Positional> basePositionals; //always empty - exists to provide a reference
-    HelpFormatter baseFormatter(progname, commonOptions, basePositionals);
-    string ret = baseFormatter.formatUsage();
-    ret += ' ';
-
-    if (command.empty()) {
-        //if we don't have a command format switch positional
-        ret.append(switchPositional.formatSyntax());
-    } else {
-        //otherwise use the selected command and its options and positionals
-        HelpFormatter commandFormatter(progname, commandOptions, commandPositionals);
-        ret.append(command).append(" ").append(commandFormatter.formatSyntax());
-    }
-    return ret;
-}
-
-string formatHelp(
-    const string & progname,
-    //common/global options 
-    const vector<Option> & commonOptions, 
-    //the positional that performs command selection
-    const Positional & switchPositional,
-    //selected command if non-empty
-    const string & command, 
-    //options for selected command
-    const vector<Option> & commandOptions,
-    //positionals for selected command
-    const vector<Positional> & commandPositionals) {
-
-    if (!command.empty()) {
-        //merge common and command-specific options
-        vector<Option> allOptions = commonOptions;
-        allOptions.insert(allOptions.end(), commandOptions.begin(), commandOptions.end());
-        //format help for merged options and command-specific positionals
-        HelpFormatter mergedFormatter(progname, allOptions, commandPositionals);
-        return mergedFormatter.formatHelp();
-    } else {
-        //one element vector of base positional
-        vector<Positional> positionals = {switchPositional};
-        //format help for common options and switch positionals
-        HelpFormatter mergedFormatter(progname, commonOptions, positionals);
-        return mergedFormatter.formatHelp();
-    }
-}
-
 int main(int argc, char * argv[]) {
 
-    //a common option
+    //global option
     string username;
-    //selected command if non-empty
-    string command;
-    //options for selected command
-    vector<Option> commandOptions;
-    //positionals for selected command
-    vector<Positional> commandPositionals;
-    //command to display help for if not empty
-    string helpCommand;
+    //the command to execute, if any
+    optional<string> command;
     
-    const char * progname = (argc ? argv[0] : "prog");
-
+    //command to provide help about, if any
+    optional<string> helpCommand;
+    //dummy parser to generate help
+    Parser helpParser;
+    //formatter for the help parser
+    HelpFormatter helpFormatter(helpParser, (argc ? argv[0] : "prog"));
+    
     Parser parser;
-    //we store common options in a vector for later use
-    auto commonOptions = vector<Option>{ 
-        Option("--user", "-u").
+    //first add global options as usual
+    parser.add(
+            Option("--user", "-u").
             argName("USERNAME").
             help("username to use. this option is common to all commands").
             handler([&](const std::string_view & value) { 
                 username = value;
-        })
-    };
-    for(auto & option: commonOptions)
-        parser.add(option);
-        
-
+        }));
+    
     //"topic" positional for help command
     //we will use it twice to deal with "help help" recursion
     auto helpTopic = Positional("topic").
                         occurs(neverOrOnce).
                         help("command to provide help about");
 
-    //positional to select the command
-    //we store it in a variable since we will need it for usage/help formatting
-    auto switchPositional = Positional("command").
+    parser.add(Positional("command").
         help("command to perform").
         handler([&](const std::string_view & value) { 
-            //record used command
+            //record desired command
             command = value;
             if (value == "help") {
-                //for "help" command use helpTopic positional with special handler 
+                //for "help help" command use helpTopic positional with special handler 
                 helpTopic.handler([&](const std::string_view & value) { 
                     //record command to provide help for
                     helpCommand = value;
-                    if (value == "help") {
-                        //add ourselves to the list of per-command positionals
-                        //in "help help" scenario
-                        commandPositionals.emplace_back(helpTopic);
+                    if (value != "help") {
+                        //if the command to provide help for is not "help" itself
+                        //configure help parser like regular parser would be for that command
+                        configureCommand(helpParser, value);
                     } else {
-                        //otherwise record per-command options and 
-                        //positionals for formatting
-                        tie(commandOptions, commandPositionals) = configForCommand(value);
+                        //otherwise configure help parser for "help" command
+                        helpParser.add(helpTopic);
                     }
                 });
                 parser.add(helpTopic);
             } else {
-                //otherwise record per-command options and positionals 
-                //for formatting and add them to parser
-                tie(commandOptions, commandPositionals) = configForCommand(value);
-                for(auto & opt: commandOptions)
-                    parser.add(opt);
-                for(auto & pos: commandPositionals)
-                    parser.add(pos);
+                //otherwise configure both parser and help parser for command
+                configureCommand(parser, value);
+                //parsers can be simply copied
+                helpParser = parser;
             }
-    });
+    }));
 
-    parser.add(switchPositional);
+    //parsers can be simply copied
+    helpParser = parser;
+    //mark last positional as subcommand in formatter
+    helpFormatter.markSubCommand();
 
-    //the usual parser try/catch but use our method to format usage
     try {
         parser.parse(argc, argv);
     } catch (ParsingException & ex) {
         cerr << ex.message() << '\n';
-        cerr << formatUsage(progname, commonOptions, switchPositional, 
-                            command, //we use actual command here
-                            commandOptions, commandPositionals) << '\n';
+        //use actual command here
+        cerr << helpFormatter.formatUsage(command) << '\n';
         return EXIT_FAILURE;
     }
 
-    //if help is selected use our methods to format it
-    if (command == "help") {
-        cout << formatUsage(progname, commonOptions, switchPositional, 
-                            helpCommand, //but the command for help here
-                            commandOptions, commandPositionals) << '\n';
-        cout << formatHelp(progname, commonOptions, switchPositional, 
-                           helpCommand, //and here
-                           commandOptions, commandPositionals) << '\n';
-        return EXIT_SUCCESS;
-    }
+    assert(bool(command)); //it is guaranteed that command will be populated here
 
+    if (*command == "help") {
+        //use help command here
+        cout << helpFormatter.formatUsage(helpCommand) << '\n';
+        cout << helpFormatter.formatHelp(helpCommand) << '\n';
+    } else {
+        cout << "executing command: " << *command << '\n';
+    }
 }
 ```
 
