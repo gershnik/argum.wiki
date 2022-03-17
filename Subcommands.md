@@ -94,9 +94,11 @@ options:
 
 And similar for `command2`. This is obviously incorrect and misleading for a user. 
 
-To provide help in such scenario you need to use more advanced help machinery as described in more detail in [[Customizing usage and help]].
+To provide help in such scenario you need to 
+1. Tell the parser that the `Positional` for the command is a special "subcommand" one
+2. Pass the actual selected command, if any, to `formatUsage` and `formatHelp` methods.
 
-Using `HelpFormatter` class described there we can do the following
+Below is an example of doing so
 
 ## Subcommand with help
 
@@ -107,21 +109,16 @@ int main(int argc, char * argv[]) {
     string username;
     //the command to execute, if any
     optional<string> command;
-    
     //command to provide help about, if any
     optional<string> helpCommand;
     //dummy parser to generate help
     Parser helpParser;
-    //regular parser
-    Parser parser;
+    
     
     const char * progname = (argc ? argv[0] : "prog");
-    //formatter for error based on normal parser
-    HelpFormatter errorFormatter(parser, progname);
-    //formatter for help based on help parser
-    HelpFormatter helpFormatter(helpParser, progname);
     
-    
+    //regular parser
+    Parser parser;
     //first add global options as usual
     parser.add(
             Option("--user", "-u").
@@ -137,7 +134,8 @@ int main(int argc, char * argv[]) {
                         occurs(neverOrOnce).
                         help("command to provide help about");
 
-    parser.add(Positional("command").
+    //use addSubCommand instead of regular add!
+    parser.addSubCommand(Positional("command").
         help("command to perform").
         handler([&](const std::string_view & value) { 
             //record desired command
@@ -167,25 +165,21 @@ int main(int argc, char * argv[]) {
 
     //parsers can be simply copied
     helpParser = parser;
-    //mark last positional as subcommand in formatters
-    helpFormatter.markSubCommand();
-    errorFormatter.markSubCommand();
 
     try {
         parser.parse(argc, argv);
     } catch (ParsingException & ex) {
         cerr << ex.message() << '\n';
-        //use actual command here
-        cerr << errorFormatter.formatUsage(command) << '\n';
+        //use actual parser and command here
+        cerr << parser.formatUsage(progname, command) << '\n';
         return EXIT_FAILURE;
     }
 
     assert(bool(command)); //it is guaranteed that command will be populated here
 
     if (*command == "help") {
-        //use help command here
-        cout << helpFormatter.formatUsage(helpCommand) << '\n';
-        cout << helpFormatter.formatHelp(helpCommand) << '\n';
+        //use help parser and command here
+        cout << helpParser.formatHelp(progname, helpCommand) << '\n';
     } else {
         cout << "executing command: " << *command << '\n';
     }
@@ -198,8 +192,9 @@ Running this produces
 $ ./prog
 invalid arguments: positional argument command must be present
 Usage: ./prog [--user USERNAME] command
-$ ./prog help                                           
+$ ./prog help
 Usage: ./prog [--user USERNAME] command
+
 positional arguments:
   command               command to perform
 
@@ -209,6 +204,7 @@ options:
 
 $ ./prog help help
 Usage: ./prog [--user USERNAME] help [topic]
+
 positional arguments:
   topic                 command to provide help about
 
@@ -217,20 +213,26 @@ options:
                         username to use. this option is common to all commands
 
 $ ./prog help command1
-Usage: ./prog [--user USERNAME] command1 [--option1] positional2
+Usage: ./prog [--user USERNAME] command1 [--option1] positional1
+
 positional arguments:
-  positional2           some positional
+  positional1           some positional
 
 options:
   --user USERNAME, -u USERNAME
                         username to use. this option is common to all commands
   --option1, -o1        option 1
 
+$ ./prog help foo     
+invalid arguments: invalid command: foo
+Usage: ./prog [--user USERNAME] help [topic]
+$ ./prog command1 --foo
+unrecognized option: --foo
+Usage: ./prog [--user USERNAME] command1 [--option1] positional1
 ```
 
 As you can see, the main complexity here lies in dealing with the fact that `help` is itself a command and not an options and the resultant `help help` recursion.
 
-This code is obviously just an example. In real production code you would probably want to use `ChoiceParser` for command (see [[Parsing common data types]]) and extend help with description of what the command does. It is also often convenient to omit common options (especially if there are many of them) from individual commands help and usage. The code could be further simplified by encapsulating data used for `formatUsage` and `formatHelp` in a class of their own.
-
+This code is obviously just an example. In real production code you would probably want to use `ChoiceParser` for command (see [[Parsing common data types]]) and extend help with description of what the command does. 
 
  
