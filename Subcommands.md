@@ -54,8 +54,11 @@ void configureCommand(Parser & parser, string_view command) {
 int main(int arc, char * argv[]) {
     //global option
     string username;
+    //command to execute
+    string command;
     ...
 
+    //first add global options as usual
     parser.add(
         Option("--user", "-u").
         argName("USERNAME").
@@ -71,6 +74,8 @@ int main(int arc, char * argv[]) {
     }));
 
     ...
+
+    cout << "executing command: " << *command << '\n';
 }
 
 ```
@@ -95,12 +100,110 @@ options:
 And similar for `command2`. This is obviously incorrect and misleading for a user. 
 
 To provide help in such scenario you need to 
-1. Tell the parser that the `Positional` for the command is a special "subcommand" one
+1. Tell the parser that the `Positional` for the command is a special "subcommand" one. You do this by using `addSubCommand` method instead of the usual `add`.
 2. Pass the actual selected command, if any, to `formatUsage` and `formatHelp` methods.
 
 Below is an example of doing so
 
-## Subcommand with help
+## Subcommand with help via `--help` option
+
+```cpp
+int main(int argc, char * argv[]) {
+
+    //global option
+    string username;
+    //the command to execute, if any
+    optional<string> command;
+    
+    const char * progname = (argc ? argv[0] : "prog");
+    
+    Parser parser;
+    //first add global options as usual
+    parser.add(
+            Option("--user", "-u").
+            argName("USERNAME").
+            help("username to use. this option is common to all commands").
+            handler([&](const std::string_view & value) { 
+                username = value;
+        }));
+    parser.add(
+        Option("--help", "-h"). 
+        help("show this help message and exit"). 
+        handler([&]() {  
+            //pass the optional selected command
+            std::cout << parser.formatHelp(progname, command);
+            std::exit(EXIT_SUCCESS);
+    }));
+    
+    parser.addSubCommand(Positional("command").
+        help("command to perform").
+        handler([&](const std::string_view & value) { 
+            //record desired command
+            command = value;
+            //configure parser
+            configureCommand(parser, value);
+    }));
+
+    try {
+        parser.parse(argc, argv);
+    } catch (ParsingException & ex) {
+        cerr << ex.message() << '\n';
+        //use actual parser and command here
+        cerr << parser.formatUsage(progname, command) << '\n';
+        return EXIT_FAILURE;
+    }
+
+    assert(bool(command)); //it is guaranteed that command will be populated here
+
+    cout << "executing command: " << *command << '\n';
+}
+```
+
+Running it produces
+
+```console
+$ ./prog
+invalid arguments: positional argument command must be present
+Usage: ./prog [--user USERNAME] [--help] command
+$ ./prog --help
+Usage: ./prog [--user USERNAME] [--help] command
+
+positional arguments:
+  command               command to perform
+
+options:
+  --user USERNAME, -u USERNAME
+                        username to use. this option is common to all commands
+  --help, -h            show this help message and exit
+
+$ ./prog command1 --help
+Usage: ./prog [--user USERNAME] [--help] command1 [--option1] positional1
+
+positional arguments:
+  positional1           some positional
+
+options:
+  --user USERNAME, -u USERNAME
+                        username to use. this option is common to all commands
+  --help, -h            show this help message and exit
+  --option1, -o1        option 1
+$ ./prog command1 
+invalid arguments: positional argument positional1 must be present
+Usage: ./prog [--user USERNAME] [--help] command1 [--option1] positional1
+$ ./prog command1 foo
+executing command: command1
+```
+
+This works great now but people often like to have `help` as a command itself rather than an option.
+
+## Subcommand with help as a subcommand
+
+To make `help` its own command you need to deal with two issues.
+
+1. A help for `./prog help command` is the same as for `./prog command`. The parser needs to be configured for **both** syntaxes. This is impossible to accomplish but the solution is simple: use 2 parsers instead. One will be used to actually parse command line and another for help generation.
+2. Even with above you need to be careful to handle `help help` recursion.
+
+Below is an example of how to do so.
 
 ```cpp
 int main(int argc, char * argv[]) {
@@ -234,5 +337,10 @@ Usage: ./prog [--user USERNAME] command1 [--option1] positional1
 As you can see, the main complexity here lies in dealing with the fact that `help` is itself a command and not an options and the resultant `help help` recursion.
 
 This code is obviously just an example. In real production code you would probably want to use `ChoiceParser` for command (see [[Parsing common data types]]) and extend help with description of what the command does. 
+
+Finally very often with sophisticated command line syntaxes using multiple subcommands you really want a more elaborate help messages than the ones shown above. Perhaps you want special sections for different option types, or examples or something else. 
+
+In such case you will need to generate and format help content on your own. Argum can still help with chores like formatting argument syntax and laying out tables, if you want. See [[Customizing help and usage]] page for more details.
+
 
  
