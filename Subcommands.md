@@ -112,10 +112,16 @@ int main(int argc, char * argv[]) {
     optional<string> helpCommand;
     //dummy parser to generate help
     Parser helpParser;
-    //formatter for the help parser
-    HelpFormatter helpFormatter(helpParser, (argc ? argv[0] : "prog"));
-    
+    //regular parser
     Parser parser;
+    
+    const char * progname = (argc ? argv[0] : "prog");
+    //formatter for error based on normal parser
+    HelpFormatter errorFormatter(parser, progname);
+    //formatter for help based on help parser
+    HelpFormatter helpFormatter(helpParser, progname);
+    
+    
     //first add global options as usual
     parser.add(
             Option("--user", "-u").
@@ -161,15 +167,16 @@ int main(int argc, char * argv[]) {
 
     //parsers can be simply copied
     helpParser = parser;
-    //mark last positional as subcommand in formatter
+    //mark last positional as subcommand in formatters
     helpFormatter.markSubCommand();
+    errorFormatter.markSubCommand();
 
     try {
         parser.parse(argc, argv);
     } catch (ParsingException & ex) {
         cerr << ex.message() << '\n';
         //use actual command here
-        cerr << helpFormatter.formatUsage(command) << '\n';
+        cerr << errorFormatter.formatUsage(command) << '\n';
         return EXIT_FAILURE;
     }
 
