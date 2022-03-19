@@ -10,6 +10,7 @@
     - [Option arguments that look like an option](#option-arguments-that-look-like-an-option)
 - [Positional Arguments](#positional-arguments)
 - [Summary of settings](#summary-of-settings)
+    - [Pre-defined configurations](#Pre-defined-configurations)
 - [Further Reading](#further-reading)
 <!-- /TOC -->
 
@@ -157,37 +158,41 @@ The maximum number of possible positional arguments (it may be infinite) is made
 
 As described above the following settings or confirmation options are available for the parser
 
-* **Short option prefixes** - a set of strings. These start short and multi-short options. If the collection is empty no short or multi-short options are recognized.
-* **Long option prefixes** - a set of strings. These start long options. If the collection is empty no long options are recognized.
+* **Short option prefixes** - a set of non-empty sets of strings. These start short and multi-short options. Each inner set in the outer set contains _equivalent_ prefixes (see below). If the outer set is empty no short or multi-short options are recognized.
+* **Long option prefixes** - a set of non-empty sets of strings. These start long options. Each inner set in the outer set contains _equivalent_ prefixes (see below). If the outer set is empty no long options are recognized.
 * **Option terminators** - a set of strings. These indicate that following command line arguments should be treated as positional arguments.
 * **Value delimiters** - a set of characters. These are characters that can separate option and its argument value for explicit long and multi-short options.
 * **Allow abbreviation** - a boolean flag. If true, multi-short and long options can be abbreviated.
 
-The same string cannot occur in both long and short prefixes sets. 
+Short or long prefixes are considered **equivalent** if an option can start with any of them and be considered the "same" option. For example if `-` and `/` are equivalent (as is usually desirable on Windows) then either `-c` or `/c` will be dispatched identically by the parser.
 
-Some common configurations are:
+The same string cannot occur in multiple equivalence sets and in both long and short prefixes. 
 
-* **Common Unix** \
-  Short prefixes: `["-"]` \
-  Long prefixes: `["--"]` \
+### Pre-defined configurations
+
+Argum comes with some pre-defined configurations:
+
+* **Common Unix** (this is the default) \
+  Short prefixes: `[["-"]]` \
+  Long prefixes: `[["--"]]` \
   Option terminators: `["--"]` \
   Value delimiters: `['=']` \
   Allow abbreviation: `true` 
 * **["Long-only"][getopt-long-only] Unix** \
   Short prefixes: `[]` \
-  Long prefixes: `["--", "-"]` \
+  Long prefixes: `[["--", "-"]]` \
   Option terminators: `["--"]` \
   Value delimiters: `['=']` \
   Allow abbreviation: `true`
 * **Windows short-only** (see e.g. [cmd] command line) \
-  Short prefixes: `["/", "-"]` \
+  Short prefixes: `[["/", "-"]]` \
   Long prefixes: `[]` \
   Option terminators: `["--"]` \
   Value delimiters: `[':']` \
   Allow abbreviation: `true`
 * **Windows long** (see e.g. [robocopy] command line) \
   Short prefixes: `[]` \
-  Long prefixes: `["/", "-", "--"]` \
+  Long prefixes: `[["/", "-", "--"]]` \
   Option terminators: `["--"]` \
   Value delimiters: `[':']` \
   Allow abbreviation: `true`
