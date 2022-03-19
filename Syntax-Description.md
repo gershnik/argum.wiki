@@ -1,16 +1,16 @@
 <!-- TOC depthfrom:2 -->
 - [General](#general)
 - [Options](#options)
-    - [Short Options](#short_options)
-    - [Multi-short options](#multi-short_options)
-    - [Resolving ambiguities between multi-short and short options](#resolving_ambiguities_between_multi-short_and_short_options)
-    - [Long Options](#long_options)
-    - [Unknown Options](#unknown_options)
-    - [Option Arguments](#option_arguments)
-    - [Option arguments that look like an option](#option_arguments_that_look_like_an_option)
-- [Positional Arguments](#positional_arguments)
-- [Summary of settings](#summary_of_settings)
-- [Further Reading](#further_reading)
+    - [Short Options](#short-options)
+    - [Multi-short options](#multi-short-options)
+    - [Resolving ambiguities between multi-short and short options](#resolving-ambiguities-between-multi-short-and-short-options)
+    - [Long Options](#long-options)
+    - [Unknown Options](#unknown-options)
+    - [Option Arguments](#option-arguments)
+    - [Option arguments that look like an option](#option-arguments-that-look-like-an-option)
+- [Positional Arguments](#positional-arguments)
+- [Summary of settings](#summary-of-settings)
+- [Further Reading](#further-reading)
 <!-- /TOC -->
 
 ## General
