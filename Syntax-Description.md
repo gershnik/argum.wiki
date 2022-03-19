@@ -138,7 +138,7 @@ Note that this can only work because (unlike some other command line parsers but
 
 Any command line argument that is not interpreted as an option or an option argument is a **positional argument**. Specifically all arguments after option terminator are treated as positional arguments regardless of their form.
 
-The maximum number of possible positional arguments (it may be infinite) is made known to the parser. If there are more positional arguments than parser is configured to recognize it will raise an error. See [[Positional-Arguments#Quantifiers]] for details on how parser figures out number and handlers for positional arguments.
+The maximum number of possible positional arguments (it may be infinite) is made known to the parser. If there are more positional arguments than parser is configured to recognize it will raise an error. See section on [[Quantifiers|Positional-Arguments#Quantifiers]] for details on how parser figures out number and handlers for positional arguments.
 
 ## Summary of settings
 
@@ -155,28 +155,28 @@ The same string cannot occur in both long and short prefixes sets.
 Some common configurations are:
 
 * **Common Unix** \
-  Short prefixes: [`-`] \
-  Long prefixes: [`--`] \
-  Option terminators: [`--`] \
-  Value delimiters: [`=`] \
+  Short prefixes: `["-"]` \
+  Long prefixes: `["--"]` \
+  Option terminators: `["--"]` \
+  Value delimiters: `['=']` \
   Allow abbreviation: `true` 
 * **["Long-only"][getopt-long-only] Unix** \
-  Short prefixes: [] \
-  Long prefixes: [`--`, `-`] \
-  Option terminators: [`--`] \
-  Value delimiters: [`=`] \
+  Short prefixes: `[]` \
+  Long prefixes: `["--", "-"]` \
+  Option terminators: `["--"]` \
+  Value delimiters: `['=']` \
   Allow abbreviation: `true`
 * **Windows short-only** (see e.g. [cmd] command line) \
-  Short prefixes: [`/`, `-`] \
-  Long prefixes: [] \
-  Option terminators: [`--`] \
-  Value delimiters: [`:`] \
+  Short prefixes: `["/", "-"]` \
+  Long prefixes: `[]` \
+  Option terminators: `["--"]` \
+  Value delimiters: `[':']` \
   Allow abbreviation: `true`
 * **Windows long** (see e.g. [robocopy] command line) \
-  Short prefixes: [] \
-  Long prefixes: [`/`, `-`, `--`] \
-  Option terminators: [`--`] \
-  Value delimiters: [`:`] \
+  Short prefixes: `[]` \
+  Long prefixes: `["/", "-", "--"]` \
+  Option terminators: `["--"]` \
+  Value delimiters: `[':']` \
   Allow abbreviation: `true`
 
 A common Unix extension is to add `+` to the short prefixes list.  
