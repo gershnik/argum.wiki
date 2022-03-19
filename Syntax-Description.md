@@ -138,7 +138,18 @@ Note that this can only work because (unlike some other command line parsers but
 
 Any command line argument that is not interpreted as an option or an option argument is a **positional argument**. Specifically all arguments after option terminator are treated as positional arguments regardless of their form.
 
-Positional arguments need to be made known to the parser in order to be handled. If there are more positional arguments than parser is configured to recognize it will raise an error.
+The maximum number of possible positional arguments (it may be infinite) is made known to the parser. If there are more positional arguments than parser is configured to recognize it will raise an error. See [[Positional-Arguments#Quantifiers]] for details on how parser figures out number and handlers for positional arguments.
+
+## Summary of settings
+
+As described above the following settings or confirmation options are available for the parser
+
+* **Short option prefixes** - a collection of strings. These start short and multi-short options. If the collection is empty no short or multi-short options are recognized.
+* **Long option prefixes** - a collection of strings. These start long options. If the collection is empty no long options are recognized.
+* **Option terminators** - a collection of strings. These indicate that following command line arguments should be treated as positional arguments.
+* **Value delimiters** - a collection of characters. These are characters that can separate option and its argument value for explicit long and multi-short options.
+* **Allow abbreviation** - a boolean flag. If true, multi-short and long options can be abbreviated.
+
 
  
 
