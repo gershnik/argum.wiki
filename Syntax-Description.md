@@ -116,7 +116,7 @@ When an option is registered with a parser you can specify whether it has no arg
 An option is said to have an _explicit_ argument when
 
 * It is a short option and it has a string attached to it, e.g. `-farg` for option `-f`. 
-* It is a multi-short or a long option and it has an argument attached with a value separator, e.g. `-foo=arg` or `--foo=arg`
+* It is a multi-short or a long option and it has an argument attached with a value separator, e.g. `-foo=arg` or `--&nbsp;foo=arg`
 
 If an option has an explicit argument but the option definition specifies that the option has no argument parser raises an error.
 
