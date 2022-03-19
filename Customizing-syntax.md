@@ -26,7 +26,7 @@ To configure a `Parser` pass it a `Parser::Settings` object in the constructor. 
   );
   ```
 
-Note that each call to `addLongPrefix` or `addShortPrefix` adds a new equivalence set. Thus in the last example '+' and '_' are equivalent and so are '/' and '&'.
+Note that each call to `addLongPrefix` or `addShortPrefix` adds a new equivalence set. Thus in the last example `+` and `_` are equivalent and so are `/` and `&`.
 
 When multiple prefixes are equivalent you can add an option to the parser using either of them.
 
