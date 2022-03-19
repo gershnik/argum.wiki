@@ -1,7 +1,26 @@
+<!-- TOC depthfrom:2 -->
+- [General](#general)
+- [Options](#options)
+    - [Short Options](#short_options)
+    - [Multi-short options](#multi-short_options)
+    - [Resolving ambiguities between multi-short and short options](#resolving_ambiguities_between_multi-short_and_short_options)
+    - [Long Options](#long_options)
+    - [Unknown Options](#unknown_options)
+    - [Option Arguments](#option_arguments)
+    - [Option arguments that look like an option](#option_arguments_that_look_like_an_option)
+- [Positional Arguments](#positional_arguments)
+- [Summary of settings](#summary_of_settings)
+- [Further Reading](#further_reading)
+<!-- /TOC -->
+
+## General
+
 A command line as understood by Argum can contain:
 * Any number of **Options** each followed by a single optional **Argument**
 * Any number of **Positional Arguments** or simply **Positionals**
 * An optional single **Option Terminator**. If an Option Terminator occurs everything following it is considered a Positional.
+
+
 
 ## Options
 
