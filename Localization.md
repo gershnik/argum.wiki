@@ -1,6 +1,6 @@
 Argum generates strings that are meant to be displayed to the user. While it ships with English only strings it makes it easy to add your own localizations, if desired, using whatever localization mechanisms you are using in your code.
 
-All localizable strings in Argum are produced by `Messages<Char>` class template where `Char` can be `char` or `wchar_t`. Note that `Messages<char>` issued if you use narrow `Parser` and related classes and `Messages<wchar_t>` if you use `WParser`. 
+All localizable strings in Argum are produced by `Messages<Char>` class template where `Char` can be `char` or `wchar_t`. Note that `Messages<char>` is used if you use narrow `Parser` and related classes and `Messages<wchar_t>` if you use `WParser`. 
 
 `Messages` must expose methods with pre-defined names that return something string-like: `const char *`, `char (&)[N]` or `std::string` as an output. By default, if you do nothing, Argum supplies definitions of `Messages<char>` and `Messages<wchar_t>` that return hard-coded English strings.
 
