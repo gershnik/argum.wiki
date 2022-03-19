@@ -144,16 +144,47 @@ The maximum number of possible positional arguments (it may be infinite) is made
 
 As described above the following settings or confirmation options are available for the parser
 
-* **Short option prefixes** - a collection of strings. These start short and multi-short options. If the collection is empty no short or multi-short options are recognized.
-* **Long option prefixes** - a collection of strings. These start long options. If the collection is empty no long options are recognized.
-* **Option terminators** - a collection of strings. These indicate that following command line arguments should be treated as positional arguments.
-* **Value delimiters** - a collection of characters. These are characters that can separate option and its argument value for explicit long and multi-short options.
+* **Short option prefixes** - a set of strings. These start short and multi-short options. If the collection is empty no short or multi-short options are recognized.
+* **Long option prefixes** - a set of strings. These start long options. If the collection is empty no long options are recognized.
+* **Option terminators** - a set of strings. These indicate that following command line arguments should be treated as positional arguments.
+* **Value delimiters** - a set of characters. These are characters that can separate option and its argument value for explicit long and multi-short options.
 * **Allow abbreviation** - a boolean flag. If true, multi-short and long options can be abbreviated.
 
+The same string cannot occur in both long and short prefixes sets. 
 
- 
+Some common configurations are:
+
+* **Common Unix** \
+  Short prefixes: [`-`] \
+  Long prefixes: [`--`] \
+  Option terminators: [`--`] \
+  Value delimiters: [`=`] \
+  Allow abbreviation: `true` 
+* **["Long-only"][getopt-long-only] Unix** \
+  Short prefixes: [] \
+  Long prefixes: [`--`, `-`] \
+  Option terminators: [`--`] \
+  Value delimiters: [`=`] \
+  Allow abbreviation: `true`
+* **Windows short-only** (see e.g. [cmd] command line) \
+  Short prefixes: [`/`, `-`] \
+  Long prefixes: [] \
+  Option terminators: [`--`] \
+  Value delimiters: [`:`] \
+  Allow abbreviation: `true`
+* **Windows long** (see e.g. [robocopy] command line) \
+  Short prefixes: [] \
+  Long prefixes: [`/`, `-`, `--`] \
+  Option terminators: [`--`] \
+  Value delimiters: [`:`] \
+  Allow abbreviation: `true`
+
+A common Unix extension is to add `+` to the short prefixes list.  
 
 <!--References -->
 [posix]: <https://pubs.opengroup.org/onlinepubs/009696799/basedefs/xbd_chap12.html>
 [strtold]: <https://en.cppreference.com/w/cpp/string/byte/strtof>
 [strtoll]: <https://en.cppreference.com/w/cpp/string/byte/strtol>
+[getopt-long-only]: <https://www.gnu.org/software/gnulib/manual/html_node/getopt_005flong_005fonly.html>
+[cmd]: <https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/cmd>
+[robocopy]: <https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy>
