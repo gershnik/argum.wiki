@@ -1,13 +1,7 @@
 A command line as understood by Argum can contain:
-* Any number of **Options**
+* Any number of **Options** each followed by a single optional **Argument**
 * Any number of **Positional Arguments** or simply **Positionals**
 * An optional single **Option Terminator**. If an Option Terminator occurs everything following it is considered a Positional.
-
-In BNF notation
-
-```bnf
-CommandLine := *(*Option *Positional) [OptionTerminator *AnyArgument]
-```
 
 ## Options
 
@@ -180,6 +174,10 @@ Some common configurations are:
   Allow abbreviation: `true`
 
 A common Unix extension is to add `+` to the short prefixes list.  
+
+## Further Reading
+
+
 
 <!--References -->
 [posix]: <https://pubs.opengroup.org/onlinepubs/009696799/basedefs/xbd_chap12.html>
