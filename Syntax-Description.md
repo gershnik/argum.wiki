@@ -24,11 +24,11 @@ A command line as understood by Argum can contain:
 
 ## Options
 
-An Option can be of one of the three types: [**short**](#Short_Options), [**multi-short**](#Multi-Short_Options) or [**long**](#Long_Options) described below. Options are only recognized before **option terminator** command-line argument is encountered. After option terminator all command line arguments, even if they look like an option are treated as [positional arguments](#Positional_Arguments)
+An Option can be of one of the three types: [**short**](#Short-Options), [**multi-short**](#Multi-Short-Options) or [**long**](#Long-Options) described below. Options are only recognized before **option terminator** command-line argument is encountered. After option terminator all command line arguments, even if they look like an option are treated as [positional arguments](#Positional-Arguments)
 
 All 3 option types allow a _single_ optional **Argument** to be given.
 
-All options are recognized as such only if they are _known to_ (sometimes called _registered with_) the parser. Thus if the parser knows that `-c` is an only possible option then `-c` will be recognized as such but `-a` won't be. What happens when a parser encounters an unknown option is described in [Unknown Options](#Unknown_Options) below.
+All options are recognized as such only if they are _known to_ (sometimes called _registered with_) the parser. Thus if the parser knows that `-c` is an only possible option then `-c` will be recognized as such but `-a` won't be. What happens when a parser encounters an unknown option is described in [Unknown Options](#Unknown-Options) below.
 
 ### Short Options
 
@@ -77,7 +77,7 @@ Due to definitions above various ambiguities can arise. For example if `-bar`, `
   * If <code>-c<sub>1</sub></code> is a known short option then only the entire sequence <code>-c<sub>1</sub>c<sub>2</sub>...c<sub>n</sub></code> (until value separator `=`, if present) is matched against known multi-short options - no abbreviations are considered regardless of parser configuration.
     * **Rule 2:** If there is exactly one multi-short match then this is the matching multi-short option
     * **Rule 3:** If there is more than one match the parsing is ambiguous and an error is reported
-    * **Rule 4:** Otherwise, the rest of the sequence <code>c<sub>2</sub>...c<sub>n</sub></code> is processed as either an argument to <code>-c<sub>1</sub></code> or as merged short options as described in [Short Options](#short_options) above
+    * **Rule 4:** Otherwise, the rest of the sequence <code>c<sub>2</sub>...c<sub>n</sub></code> is processed as either an argument to <code>-c<sub>1</sub></code> or as merged short options as described in [Short Options](#short-options) above
   * Otherwise, if <code>-c<sub>1</sub></code> is **not** a known short option, then the sequence <code>-c<sub>1</sub>c<sub>2</sub>...c<sub>n</sub></code> is matched against known multi-short options (using abbreviations, if allowed). 
     * **Rule 5:** If there are multiple possible matches then parsing is ambiguous and error is reported
     * **Rule 6:** Otherwise, this is the matching multi-short option
@@ -109,7 +109,7 @@ Thus to pass an argument `arg` to a long option `--foo` you can use
 
 By default, long options can be abbreviated, so if a `--foo` option is known to the parser, `--fo` and `--f` will be recognized as `--foo` as well. Such abbreviation can be disabled. If abbreviation can match more than one long option parser reports an ambiguous option error.
 
-As you can see long options behave exactly like multi-short options except they use different prefixes and so do not "compete" with short options. Thus they have no tricky [ambiguity resolution rules](#Resolving_ambiguities_between_multi-short_and_short_options) unlike multi-short options.
+As you can see long options behave exactly like multi-short options except they use different prefixes and so do not "compete" with short options. Thus they have no tricky [ambiguity resolution rules](#Resolving-ambiguities-between-multi-short-and-short-options) unlike multi-short options.
 
 ### Unknown Options
 
@@ -118,7 +118,7 @@ If the parser encounters a command line argument that looks like an option (eith
 * it can be converted to a `long long` without overflow in the current C locale "as if" by [strtoll]
 * it can be converted to a `long double` without overflow in the current C locale "as if" by [strtold]
 
-If an unknown option is interpreted as a number it is used as an [argument](#Option_Arguments) to preceding option or a [positional argument](#Positional_Arguments) as appropriate.
+If an unknown option is interpreted as a number it is used as an [argument](#Option-Arguments) to preceding option or a [positional argument](#Positional-Arguments) as appropriate.
 
 The reason for this special treatment is that common options prefixes like `-` or `+` also happen to be valid starts of number. Not carving out such an exception would make passing numerical arguments in command line exceedingly convoluted. It also matches [Posix command line guidelines][posix] except while Posix only requires recognizing integers, Argum extends it both in range (to `long long`) and type (floating point). 
 
@@ -135,7 +135,7 @@ e.g. `-foo=arg` or `--foo=arg`
 
 If an option has an explicit argument but the option definition specifies that the option has no argument parser raises an error.
 
-An _implicit_ argument is a command-line argument that follows an option like `-f arg`, `-foo arg` or `--foo arg`. It is recognized as an argument only if the option has an optional or required argument defined. Otherwise it is treated as a [positional argument](#Positional_Argument)
+An _implicit_ argument is a command-line argument that follows an option like `-f arg`, `-foo arg` or `--foo arg`. It is recognized as an argument only if the option has an optional or required argument defined. Otherwise it is treated as a [positional argument](#Positional-Argument)
 
 
 ### Option arguments that look like an option
