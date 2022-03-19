@@ -105,9 +105,22 @@ If the parser encounters a command line argument that looks like an option (eith
 * it can be converted to a `long long` without overflow in the current C locale "as if" by [strtoll]
 * it can be converted to a `long double` without overflow in the current C locale "as if" by [strtold]
 
-If an unknown option is interpreted as a number it is used as an argument to preceding option or a positional argument as appropriate.
+If an unknown option is interpreted as a number it is used as an [argument](#Option_Arguments) to preceding option or a [positional argument](#Positional_Arguments) as appropriate.
 
 The reason for this special treatment is that common options prefixes like `-` or `+` also happen to be valid starts of number. Not carving out such an exception would make passing numerical arguments in command line exceedingly convoluted. It also matches [Posix command line guidelines][posix] except while Posix only requires recognizing integers, Argum extends it both in range (to `long long`) and type (floating point). 
+
+### Option Arguments
+
+When an option is registered with a parser you can specify whether it has no arguments, an optional argument or a required argument. You cannot specify more than one argument see [below](#Option arguments that look like an option) for the reason why.
+
+An option is said to have an _explicit_ argument when
+
+* It is a short option and it has a string attached to it, e.g. `-farg` for option `-f`. 
+* It is a multi-short or a long option and it has an argument attached with a value separator, e.g. `-foo=arg` or `--foo=arg`
+
+If an option has an explicit argument but the option definition specifies that the option has no argument parser raises an error.
+
+An _implicit_ argument is a command-line argument that follows an option like `-f arg`, `-foo arg` or `--foo arg`. It is recognized as an argument only if the option has an optional or required argument defined. Otherwise it is treated as a [positional argument](#Positional_Argument)
 
 
 ### Option arguments that look like an option
@@ -121,7 +134,7 @@ Note that this can only work because (unlike some other command line parsers but
 
 ## Positional Arguments
 
-
+Any command line argument that is not interpreted as an option or an option argument is a **positional argument**. 
 
 <!--References -->
 [posix]: <https://pubs.opengroup.org/onlinepubs/009696799/basedefs/xbd_chap12.html>
