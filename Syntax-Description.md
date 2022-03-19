@@ -177,7 +177,9 @@ A common Unix extension is to add `+` to the short prefixes list.
 
 ## Further Reading
 
-
+[[Customizing Syntax]] \
+[[Defining Options]] \
+[[Positional Arguments]] 
 
 <!--References -->
 [posix]: <https://pubs.opengroup.org/onlinepubs/009696799/basedefs/xbd_chap12.html>
