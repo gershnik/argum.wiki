@@ -85,32 +85,45 @@ If only `-foobarabc` and `-foobaz` are registered options
 A long option starts with one of the defined **long option prefixes** followed by one or more letters or digits. By default the only long option prefix is `--` but that can be changed. If no long option prefixes are configured the long options aren't recognized.
 Long option prefixes cannot be the same as short option prefixes.
 
-Thus `--foo` is a multi-short option and so is `--bar`. 
+Thus `--foo` is a long option and so is `--bar`. 
 
-Arguments to multi-short options can either follow them in a separate argument or be connected to the option with one of the **value delimiter characters**. By default the only value delimiter character is `=` but this can be changed. Note that long and multi-short options share the same value delimiters.
+Arguments to long options can either follow them in a separate argument or be connected to the option with one of the **value delimiter characters**. By default the only value delimiter character is `=` but this can be changed. Note that long and multi-short options share the same value delimiters.
 
 Thus to pass an argument `arg` to a long option `--foo` you can use
 
 * `--foo arg` or
 * `--foo=arg`
 
-By default, long options can be abbreviated so if a `--foo` option is known to the parser, `--fo` and `--f` will be recognized as `--foo` as well. Such abbreviation can be disabled.
+By default, long options can be abbreviated, so if a `--foo` option is known to the parser, `--fo` and `--f` will be recognized as `--foo` as well. Such abbreviation can be disabled. If abbreviation can match more than one long option parser reports an ambiguous option error.
 
-As you can see long options behave exactly like multi-short options except they use different prefixes and so do not "compete" with short options.
+As you can see long options behave exactly like multi-short options except they use different prefixes and so do not "compete" with short options. Thus they have no tricky [ambiguity resolution rules](#Resolving_ambiguities_between_multi-short_and_short_options) unlike multi-short options.
 
 ### Unknown Options
 
 If the parser encounters a command line argument that looks like an option (either short, multi-short or long) but such option is not registered, it raises an unknown option error **unless the argument can be interpreted as a number**. Specifically a command line argument can be interpreted as a number IFF after stripping leading and trailing spaces:
 
-* it can be converted to a `long long` without overflow in the current C locale "as if" by [strtold](https://en.cppreference.com/w/cpp/string/byte/strtof)
-* it can be converted to a `long double` without overflow in the current C locale "as if" by [strtoll](https://en.cppreference.com/w/cpp/string/byte/strtol)
+* it can be converted to a `long long` without overflow in the current C locale "as if" by [strtoll]
+* it can be converted to a `long double` without overflow in the current C locale "as if" by [strtold]
 
 If an unknown option is interpreted as a number it is used as an argument to preceding option or a positional argument as appropriate.
 
-The reason for this special treatment is that common options prefixes like `-` or `+` also happen to be valid starts of number. Not carving out such an exception would make passing numerical arguments in command line exceedingly convoluted. It also matches [Posix command line guidelines](https://pubs.opengroup.org/onlinepubs/009696799/basedefs/xbd_chap12.html) except while Posix only requires recognizing integers, Argum extends it both in range (to `long long`) and type (floating point). 
+The reason for this special treatment is that common options prefixes like `-` or `+` also happen to be valid starts of number. Not carving out such an exception would make passing numerical arguments in command line exceedingly convoluted. It also matches [Posix command line guidelines][posix] except while Posix only requires recognizing integers, Argum extends it both in range (to `long long`) and type (floating point). 
 
 
-### "Escaping" option arguments
+### Option arguments that look like an option
 
-It can happen that an option argument must have a form that is identical to an option. Consider a utility that has a `--filename` or `-f` option that takes a name of some file as an argument. What if you want to operate on a file named `--myfile`? 
+It can happen that an option argument must have a form that is identical to an option. Consider a utility that has a `--filename`, `-filename` or `-f` option that takes a name of some file as an argument. What if you want to operate on a file named `--myfile`? If you pass `--myfile` on a command line it will be interpreted as an unknown option and raise an error. There is an easy way to "escape" an option argument:
 
+* For short options: attach the argument to the option, e.g. `-f--myfile`
+* For multi-short and long options: use value separator character(s), e.g. `--filename=--myfile` or `-filename=--myfile`
+
+Note that this can only work because (unlike some other command line parsers but like [Posix][posix]) Argum **only allows a single option argument**. 
+
+## Positional Arguments
+
+
+
+<!--References -->
+[posix]: <https://pubs.opengroup.org/onlinepubs/009696799/basedefs/xbd_chap12.html>
+[strtold]: <https://en.cppreference.com/w/cpp/string/byte/strtof>
+[strtoll]: <https://en.cppreference.com/w/cpp/string/byte/strtol>
