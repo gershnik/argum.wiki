@@ -11,13 +11,26 @@ CommandLine := *(*Option *Positional) [OptionTerminator *AnyArgument]
 
 ## Options
 
-An Option can be of one of the three types described below. All option types allow a _single_ optional **Argument** to be given with them.
+An Option can be of one of the three types: [**short**](#Short_Options), [**multi-short**](#Multi-Short_Options) or [**long**](#Long_Options) described below. 
+
+All 3 option types allow a _single_ optional **Argument** to be given with them.
+
+
+### Unknown Options
+
+All options are recognized as such only if they are _known to_ (sometimes called _registered with_) the parser. Thus if the parser knows that `-c` is an only possible option then `-c` will be recognized as such but `-a` won't be.
+
+If the parser encounters an argument that looks like an option but is not registered it raises an unknown option error **unless the argument can be interpreted as a number**. Specifically a command line argument can be interpreted as a number iff after stripping leading and trailing spaces:
+
+* it can be converted to a `long long` without overflow in the current C locale "as if" by [strtold](https://en.cppreference.com/w/cpp/string/byte/strtof)
+* it can be converted to a `long double` without overflow in the current C locale "as if" by [strtoll](https://en.cppreference.com/w/cpp/string/byte/strtol)
+
 
 ### Short Options
 
-A **standalone** short option starts with one of the defined **short option prefixes** followed by a single letter. By default the only short option prefix is `-` but that can be changed. If no short option prefixes are configured the short options aren't recognized.
+A **standalone** short option starts with one of the defined **short option prefixes** followed by a single letter or digit. By default the only short option prefix is `-` but this is configurable. If no short option prefixes are configured the short options aren't recognized.
 
-Thus `-a` is a short option and so is `-c`. However `-foo` isn't (more than one letter) and so isn't `--c` (wrong prefix).
+Thus `-a` can be a short option and so is `-c`. However `-foo` cannot (has more than one letter) and so cannot `--c` (wrong prefix).
 
 A short option can have an *argument* either as a separate command line argument either:
 * directly following it: `-c arg` or 
@@ -42,10 +55,34 @@ A multi-short option starts with one of the defined **short option prefixes** fo
 
 Thus `-foo` is a multi-short option and so is `-bar`. 
 
-By default, multi-short options can be abbreviated so if a `-foo` option is defined, `-fo` and `-f` will be recognized as `-foo` as well. Such abbreviation can be disabled.
+By default, multi-short options can be abbreviated so if a `-foo` option is known to the parser, `-fo` and `-f` will be recognized as `-foo` as well. Such abbreviation can be disabled.
 
 ### Resolving ambiguities between multi-short and short options
 
-Due to definitions above various ambiguities can arise. For example if `-bar`, `-baz` and `-b` are all defined then `-ba` is potentially ambiguous and so is `-b`. Moreover if `-a` and `-r` are also defined in addition to those then does `-bar` mean `-bar` or merged `-b`, `-a` and `-r`? Argum resolves any ambiguities in the following manner:
+Due to definitions above various ambiguities can arise. For example if `-bar`, `-baz` and `-b` are all registered then `-ba` is potentially ambiguous and so is `-b`. Moreover if `-a` and `-r` are also registered in addition to those then does `-bar` mean `-bar` or merged `-b`, `-a` and `-r`? Argum resolves any ambiguities in the following manner:
 
+* **Rule 1:** If an option contains only a single character then it is matched only against known short options. There is no "competition" with any multi-short options
+* Otherwise, if an option contains multiple characters, eg.g <code>-c<sub>1</sub>c<sub>2</sub>...c<sub>n</sub></code>
+  * If <code>-c<sub>1</sub></code> is a known short option then only the entire sequence <code>-c<sub>1</sub>c<sub>2</sub>...c<sub>n</sub></code> is matched against known multi-short options - no abbreviations are considered regardless of parser configuration.
+    * **Rule 2:** If there is exactly one multi-short match then this is the matching multi-short option
+    * **Rule 3:** If there is mora than one match the parsing is ambiguous and an error is reported
+    * **Rule 4:** Otherwise, the rest of the sequence <code>c<sub>2</sub>...c<sub>n</sub></code> is processed as either an argument to <code>-c<sub>1</sub></code> or as merged short options as described in [Short Options](#short_options) above
+  * Otherwise, if <code>-c<sub>1</sub></code> is **not** a known short option, then the sequence <code>-c<sub>1</sub>c<sub>2</sub>...c<sub>n</sub></code> is matched against known multi-short options (using abbreviations, if allowed). 
+    * **Rule 5:** If there are multiple possible matches then parsing is ambiguous and error is reported
+    * **Rule 6:** Otherwise, this is the matching multi-short option
+
+To use the example above, let's suppose that `-bar`, `-baz`, `-b`, `-a` and `-r` are registered options. Then:
+* `-b` matches `-b`. There is no ambiguity by Rule 1.
+* `-ba` is ambiguous by Rule 2
+* `-bar` matches `-bar` by Rule 3
+* `-bor` matches `-b` with argument `or` by Rule 4
+
+If only `-foobarabc` and `-foobaz` are registered options 
+
+* `-f`, `-fo`, `-foo`, `-foob` and `-fooba` are all ambiguous by Rule 5
+* `-foobar` matches `-foobarabc` by Rule 6
+
+### Long Options
+
+### 
 
