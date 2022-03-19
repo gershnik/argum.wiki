@@ -11,9 +11,9 @@ CommandLine := *(*Option *Positional) [OptionTerminator *AnyArgument]
 
 ## Options
 
-An Option can be of one of the three types: [**short**](#Short_Options), [**multi-short**](#Multi-Short_Options) or [**long**](#Long_Options) described below. 
+An Option can be of one of the three types: [**short**](#Short_Options), [**multi-short**](#Multi-Short_Options) or [**long**](#Long_Options) described below. Options are only recognized before **option terminator** command-line argument is encountered. After option terminator all command line arguments, even if they look like an option are treated as [positional arguments](#Positional_Arguments)
 
-All 3 option types allow a _single_ optional **Argument** to be given with them.
+All 3 option types allow a _single_ optional **Argument** to be given.
 
 All options are recognized as such only if they are _known to_ (sometimes called _registered with_) the parser. Thus if the parser knows that `-c` is an only possible option then `-c` will be recognized as such but `-a` won't be. What happens when a parser encounters an unknown option is described in [Unknown Options](#Unknown_Options) below.
 
@@ -115,8 +115,10 @@ When an option is registered with a parser you can specify whether it has no arg
 
 An option is said to have an _explicit_ argument when
 
-* It is a short option and it has a string attached to it, e.g. `-farg` for option `-f`. 
-* It is a multi-short or a long option and it has an argument attached with a value separator, e.g. `-foo=arg` or `--&nbsp;foo=arg`
+* It is a short option and it has a string attached to it, 
+e.g. `-farg` for option `-f`. 
+* It is a multi-short or a long option and it has an argument attached with a value separator, 
+e.g. `-foo=arg` or `--foo=arg`
 
 If an option has an explicit argument but the option definition specifies that the option has no argument parser raises an error.
 
@@ -125,7 +127,7 @@ An _implicit_ argument is a command-line argument that follows an option like `-
 
 ### Option arguments that look like an option
 
-It can happen that an option argument must have a form that is identical to an option. Consider a utility that has a `--filename`, `-filename` or `-f` option that takes a name of some file as an argument. What if you want to operate on a file named `--myfile`? If you pass `--myfile` on a command line it will be interpreted as an unknown option and raise an error. There is an easy way to "escape" an option argument:
+It can happen that an option argument must have a form that is identical to an option. Consider a utility that has a `--filename`, `-filename` or `-f` option that takes a name of some file as an argument. What if you want to operate on a file named `--myfile`? If you pass `--myfile` on a command line it will be interpreted as an unknown option and raise an error. There is an easy way to "escape" an option argument - make it _explicit_:
 
 * For short options: attach the argument to the option, e.g. `-f--myfile`
 * For multi-short and long options: use value separator character(s), e.g. `--filename=--myfile` or `-filename=--myfile`
@@ -134,7 +136,11 @@ Note that this can only work because (unlike some other command line parsers but
 
 ## Positional Arguments
 
-Any command line argument that is not interpreted as an option or an option argument is a **positional argument**. 
+Any command line argument that is not interpreted as an option or an option argument is a **positional argument**. Specifically all arguments after option terminator are treated as positional arguments regardless of their form.
+
+Positional arguments need to be made known to the parser in order to be handled. If there are more positional arguments than parser is configured to recognize it will raise an error.
+
+ 
 
 <!--References -->
 [posix]: <https://pubs.opengroup.org/onlinepubs/009696799/basedefs/xbd_chap12.html>
