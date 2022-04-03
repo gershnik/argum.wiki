@@ -4,6 +4,8 @@ This is work in progress. Currently available:
 
 **Usage Guide**
 * [[Basics]]
+  * [[Error Handling]]
+  * [[Thread Safety]]
 * [[Adding Help]]
 * [[Defining options]]
 * [[Positional arguments]]
