@@ -6,7 +6,7 @@ The basic structure of using Argum parser is as follows
 * Configure it, providing callbacks for options and positional arguments
 * Parse command line and handle possible exceptions
 
-The basic scaffolding looks something like this
+If you want to use exceptions (see [Error reporting mode][2] and [[Error Handling]]), the basic scaffolding looks something like this
 
 ```cpp
 #include <argum/parser.h>
@@ -40,6 +40,23 @@ int main(int argc, char * argv[]) {
 }
 ```
 
+If you use expected values then the last part would be
+
+```cpp
+    //parse the arguments starting from argv[1] (if exists)
+    auto result = parser.parse(argc, argv);
+    if (auto error = result.error()) {
+        //error is a shared_ptr to ParsingException 
+        //all error classes are derived from ParsingException
+        //message() contains human readable message
+        std::cerr << error->message() << '\n';
+        //print the formatted usage string. The argument to formatUsage 
+        //is the name of our program to start the usage string
+        std::cerr << parser.formatUsage(argc ? argv[0] : "prog") << '\n';
+        return EXIT_FAILURE;
+    }
+```
+
 Assuming this code has been compiled into an application named `prog` following are the results of running it:
 
 ```console
@@ -54,7 +71,9 @@ Usage: ./prog
 
 As you can see, the program accepts no command line arguments at all. Note, that unlike some other parsers, Argum does not automatically add `--help` option. You can see how to add it on the [[Adding Help]] page.
 
-This example demonstrates the basics of handling errors and displaying usage information to the user. All errors produced during parsing are reported via classes derived from `ParsingException` (itself a subclass of `std::exception`). We handle the exception by printing the error message and the program's short usage string. 
+This example demonstrates the basics of handling errors and displaying usage information to the user. All errors produced during parsing are reported via classes derived from `ParsingException` (itself a subclass of `std::exception`). These errors are thrown in exception mode or returned in the `Expected` return value. See [[Handling Errors]] for more details.
+
+We handle the error by printing the error message and the program's short usage string. 
 Note that we have to pass the name of our program to `formatUsage`. It does not make any assumptions of what the name you want printed 
 is or whether it should be taken from `argv[0]`. It is common to use `argv[0]` but it is not the only choice - some people prefer to hardcode the name. 
 
@@ -81,20 +100,10 @@ int wmain(int argc, wchar_t * argv[]) {
 Note the `W` prefix on `Parser` and `ParsingException`. Argum follows the same pattern as `std::string`/`std::wstring` in this respect. 
 Most of the examples in this wiki are using narrow `char`s for simplicity. You can always convert them to `wchar_t` by simple substitution of `W` prefixes and adding `L` to strings.
 
-## Exception safety
-
-In general `Parser` doesn't itself emit exceptions, **except** (pun not intended) to report errors in command line being parsed. All other problems such as invalid arguments passed by you result in `assert` in debug mode and `std::terminate` in release. However, various standard library facilities can throw exceptions that will propagate out of `Parser` methods.
-
-With this in mind:
-
-* Non-const methods of parser provide **basic** exception safety guarantee. If an exception is thrown the only safe thing to do is to destroy the parser object. (There is no `clear` or `reset` method to bring it to a known state).
-* Const methods, notably `parse`, provide **strong** exception safety guarantee. If an exception is thrown the state of the parser is unchanged
-
-## Thread safety
-
-`Parser` class provides standard Posix thread safety. Non-const ("write") methods must not be called simultaneously from multiple threads. Const ("read") methods can be safely called concurrently.
 
 ## Further Reading
+[[Error Handling]] \
+[[Thread Safety]] \
 [[Adding Help]] \
 [[Defining Options]] \
 [[Positional Arguments]]
@@ -102,3 +111,4 @@ With this in mind:
 <!-- References -->
 
 [1]: <https://blog.qualys.com/vulnerabilities-threat-research/2022/01/25/pwnkit-local-privilege-escalation-vulnerability-discovered-in-polkits-pkexec-cve-2021-4034> 
+[2]: <https://github.com/gershnik/argum#error-reporting-mode>
