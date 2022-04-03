@@ -12,7 +12,7 @@ This is work in progress. Currently available:
 * [[Reporting errors from handlers]]
 * [[Parsing common data types]]
 * [[Validation]]
-* [[Depending on Order]]
+* [[Depending on order]]
 * [[Subcommands]]
 * [[Response files]]
 * [[Partial Parsing]]
