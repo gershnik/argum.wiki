@@ -139,6 +139,10 @@ Here is how to use `Expected`:
 
 * Constructing
   ```cpp
+  //default construct default constructs the value
+  Expected<std::string> expected;
+  assert(*expected == "");
+
   //from value
   Expected<int> expected = 7; 
   Expected<int> expected(7); //or {7}
@@ -155,6 +159,7 @@ Here is how to use `Expected`:
 
   //with error constructed in place
   //this constructs expected holding Parser::ValidationError with a message "invalid argument"
+  //Failure<type of error to store> marks this as an "error" constructor
   Expected<int> expected(Failure<Parser::ValidationError>, "invalid argument");
 
 * Conversions \
