@@ -17,9 +17,84 @@ Whether you use exceptions or expected values Argum's parser provides the follow
 * Non-const methods of parser provide **basic** safety guarantee. If an exception is thrown/error returned the only safe thing to do is to destroy the parser object. (There is no `clear` or `reset` method to bring it to a known state).
 * Const methods, notably `parse`, provide **strong** safety guarantee. If an exception is thrown the state of the parser is unchanged
 
+## Errors
+
+The same classes are thrown as exceptions in exception mode and as errors in expected values one. All of the derive from either `ParsingException` or `WParsingException` base classes, which themselves derive from `std::exception`. 
+
+The base classes provide `message()` member function that returns an `std::string_view` or `std::wstring_view` respectively containing the error message. 
+
+If you ever need to differentiate between different error types you have multiple options:
+
+* `catch`-ing them in exception throwing mode
+* `dynamic_cast`-ing them if you have RTTI enabled
+* Using provided `as<T>()` member method that performs a safe cast without RTTI. For example
+  ```cpp
+  auto result = parse(...);
+  if (auto error = result.error()) {
+      //let's treat a specific error differently
+      if (auto ambiguousOptionError = error ->as<Parser::AmbiguousOption>()) {
+          //here ambiguousOptionError is Parser::AmbiguousOption *
+      }
+  }
+  ```
+
+The currently defined exception classes are:
+
+`[W]ParsingException` - base class
+* `[W]ResponseFileReader::Exception` - issues opening or reading response file. Members:
+  ```cpp
+  std::filesystem::path filename;
+  std::error_code       error;
+  ```
+* `[W]Parser::UnrecognizedOption` - an unrecognized option. Members:
+  ```cpp
+  std::[w]string option;
+  ```
+* `[W]Parser::AmbiguousOption` - an option is ambiguous (e.g. `--fo` when `--foo` and `--foobar` are defined). Members:
+  ```cpp
+  std::[w]string option;
+  std::vector<std::[w]string> possibilities;
+  ```
+* `[W]Parser::MissingOptionArgument` - required option argument is not provided. Members:
+  ```cpp
+  std::[w]string option;
+  ```
+* `[W]Parser::ExtraOptionArgument` - option that has no arguments is given one (e.g. `--no-arg-option=arg`). Members:
+  ```cpp
+  std::[w]string option;
+  ```
+* `[W]Parser::ExtraPositional` - an unexpected positional argument has been provided. Members:
+  ```cpp
+  std::[w]string value;
+  ```
+* `[W]Parser::ValidationError` - validation of an option or argument or overall constraints has failed. This class has no extra members.
+
 ## Expected Values
 
 Since there is currently no standard expected value type, Argum uses its own. It is called `BasicExpected<Char, T>` where `Char` argument specifies the character type for the errors it can hold and `T` is the expected type. For convenience, as usual, there are two typedefs: `Expected<T>` and `WExpected<T>` that use `char` and `wchar_t` respectively. In what follows we will use `Expected` as a shorthand for either of these. Here is how to use it:
+
+* Canonical check for error and use expected value otherwise:
+  ```cpp
+  auto result = someFunction(...);
+  if (auto error = result.error()) { //.error() returns std::shared_ptr<ParsingException> 
+     //Error path, you can:
+     //propagate Expected
+     return error; 
+     //or log and return
+     cout << error->message(); 
+     return;
+     ...
+     //etc.
+  } else {
+     //Success path. Here we can use the expected value if desired
+     //operator* doesn't perform any checks. It is safe to use here because the error check in the if
+     auto value = *result;
+  }
+  ```
+  Note that it is possible to have `Expected<void>`. In fact this is exactly what regular `parse()` method returns. In this case the actual value is meaningless (though you can still call `*result` - it will return `void`).
+* Boolean checks 
+
+
 
 
 
