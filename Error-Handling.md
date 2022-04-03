@@ -71,7 +71,11 @@ The currently defined exception classes are:
 
 ## Expected Values
 
-Since there is currently no standard expected value type, Argum uses its own. It is called `BasicExpected<Char, T>` where `Char` argument specifies the character type for the errors it can hold and `T` is the expected type. For convenience, as usual, there are two typedefs: `Expected<T>` and `WExpected<T>` that use `char` and `wchar_t` respectively. In what follows we will use `Expected` as a shorthand for either of these. Here is how to use it:
+Since there is currently no standard expected value type, Argum uses its own. It is called `BasicExpected<Char, T>` where `Char` argument specifies the character type for the errors it can hold and `T` is the expected type. For convenience, as usual, there are two typedefs: `Expected<T>` and `WExpected<T>` that use `char` and `wchar_t` respectively. In what follows we will use `Expected` as a shorthand for either of these. 
+
+An instance of `Expected<T>` contains either a `T` value or an error - a [shared] pointer to a basic class `ParsingException`. These can be obtained and manipulated via its methods. Note that it is possible to have `Expected<void>`. In fact this is exactly what regular `parse()` method returns. In this case the stored "value" is nothing but the relevant methods returning it are still there (for generic code) - they just return `void`.
+
+Here is how to use `Expected`:
 
 * Canonical check for error and use expected value otherwise:
   ```cpp
@@ -91,11 +95,65 @@ Since there is currently no standard expected value type, Argum uses its own. It
      auto value = *result;
   }
   ```
-  Note that it is possible to have `Expected<void>`. In fact this is exactly what regular `parse()` method returns. In this case the actual value is meaningless (though you can still call `*result` - it will return `void`).
+  
 * Boolean checks 
+  ```cpp
+  auto result = someFunction(...);
+  if (result) {
+     //result contains value
+  }
+  if (!result) {
+     //result contain error
+  }
+  ```
+  Note that unless you don't care about the actual error, it is more efficient to call `error()` and compare the result to `nullptr` than perform a boolean check and call `error()` anyway.
 
+* Accessing value
+  ```cpp
+  auto result = someFunction(...);
 
+  //Safe:
+  // - will throw contained error if the value is not present (if exceptions are enabled) or abort (if not)
+  // - not efficient if you already know the value is there
+  auto value = result.value(); 
 
+  //Unsafe:
+  // - does not check if the value is there so the behavior is undefined if it isn't
+  // - efficient if you know the value is there
+  auto value = *result;
+
+  //Unsafe member access
+  //Operator -> is just like * but returns a pointer. Also unsafe without a prior check.
+  //Only defined if T is not void
+  result->memberFunction();
+  ```
+
+* Constructing
+  ```cpp
+  //from value
+  Expected<int> expected = 7; 
+  Expected<int> expected(7); //or {7}
+  
+  //calling value constructor in-place
+  Expected<std::string> expected(5, 'c');
+  assert(*expected == "ccccc");
+
+  //from shared pointer to error
+  catch(ParsingException & ex) {
+     //clone() method returns a shared pointer to cloned exception value
+     Expected<int> expected(std::move(ex).clone());
+  }
+
+  //with error constructed in place
+  //this constructs expected holding Parser::ValidationError with a message "invalid argument"
+  Expected<int> expected(Failure<Parser::ValidationError>, "invalid argument");
+
+* Conversions \
+  Any `Expected<T>` can be converted into `Expected<AnotherT>` if `T` is convertible to `AnotherT`. If an expected stores an error then the error is carried over. If it stores a value then the value is converted.
+  ```cpp
+  Expected<int> expectedInt = someFunction();
+  Expected<long> expectedLong = expectedInt;
+  ```
 
 
 
