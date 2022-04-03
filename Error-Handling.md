@@ -1,3 +1,12 @@
+<!-- TOC -->
+
+- [General](#general)
+- [Error/Exception Safety](#errorexception-safety)
+- [Errors](#errors)
+- [Expected Values](#expected-values)
+
+<!-- /TOC -->
+
 ## General
 
 Argum can operate in 3 modes selected at compile time:
