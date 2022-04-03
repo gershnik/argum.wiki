@@ -12,8 +12,9 @@ Function template `parseIntegral<Type>` allows you to convert a `string_view`/`w
 
 The second argument to `parseIntegral` is "base" which operates exactly like the "base" argument of `strtoX` family of functions. By default it is `0` - meaning "guess based on prefix".  
 
-If the format cannot be parsed the function throws `Parser::ValidationError`. Otherwise it returns the parsed integral.
-Here is an example:
+When using exceptions if the format cannot be parsed the function throws `Parser::ValidationError`. Otherwise it returns the parsed integral.
+When using expected values the function returns `Expected<Type>`
+Here is an example using exceptions:
 
 ```cpp
 unsigned short aNumber;
@@ -23,6 +24,22 @@ parser.add(
     help("a number"). 
     handler([&](const std::string_view & value) { 
         aNumber = parseIntegral<unsigned short>(value);
+}));
+``` 
+
+and using error codes:
+
+```cpp
+unsigned short aNumber;
+...
+parser.add(
+    Positional("number").
+    help("a number"). 
+    handler([&](const std::string_view & value) -> Expected<void> { 
+        auto result = parseIntegral<unsigned short>(value);
+        if (!result)
+            return result;
+        aNumber = *result;
 }));
 ``` 
 
