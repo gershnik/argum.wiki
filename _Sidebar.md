@@ -1,6 +1,10 @@
+# Table of Contents
+
 * **[[Home]]** 
 * **Usage Guide** \
 **[[Basics]]** \
+&nbsp;&nbsp;&nbsp;&nbsp;**[[Error Handling]]** \
+&nbsp;&nbsp;&nbsp;&nbsp;**[[Thread Safety]]** \
 **[[Adding Help]]** \
 **[[Defining options]]** \
 **[[Positional arguments]]** \
