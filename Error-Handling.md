@@ -168,6 +168,15 @@ Here is how to use `Expected`:
   Expected<int> expectedInt = someFunction();
   Expected<long> expectedLong = expectedInt;
   ```
+  As a convenience any `Expected<T>` can be converted to `Expected<void>`. This simply discards the value if no error or carries over the error.
+  ```cpp
+  Expected<void> foo() {
+      Expected<std::string> result = someFunc();
+      if (!result)
+          return result; //this works due to conversion to Expected<void>
+      //use *result
+  }
+  ```
 
 
 
