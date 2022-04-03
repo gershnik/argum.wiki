@@ -1,3 +1,14 @@
+<!-- TOC -->
+
+- [General](#general)
+- [Validators](#validators)
+- [Groups and mutual exclusion](#groups-and-mutual-exclusion)
+- [If this, then that](#if-this-then-that)
+- [Custom conditions](#custom-conditions)
+
+<!-- /TOC -->
+
+## General
 There are two ways in which your code will often need to perform additional validation of the command line input. 
 
 **Immediate validation.** This is validation done right inside your handler. Examples include making sure that the argument can be converted to a required data type, is one of the expected choices, is a valid filename etc. See [[Reporting errors from handlers]] and [[Parsing common data types]] for more information on how to do these. 
