@@ -17,7 +17,7 @@ Defining options is conceptually very simple. You need to create and configure a
 
 * Allowed number of occurrences. By default it is "zero or more", that is unrestricted. You can change that to anything you want including "once", "from 2 to 5" etc. Note that some people consider a "required option" to be a violation of normal command line expectations.
 
-* Whether the option should require its argument to be "attached". Given options `-f` and `--foo` usually the arguments can be specified either _detached_ like: `-f ARG` and `--foo ARG` or _attached_ like: `-fARG` and `--foo=ARG`. You can choose to only allow the second syntax. This can be handy if your option argument is itself optional and you also have positional arguments. See [below](#Requiring_attached_argument)
+* Whether the option should require its argument to be "attached". Given options `-f` and `--foo` usually the arguments can be specified either _detached_ like: `-f ARG` and `--foo ARG` or _attached_ like: `-fARG` and `--foo=ARG`. You can choose to only allow the second syntax. This can be handy if your option argument is itself optional and you also have positional arguments. See [below](#requiring-attached-argument)
 
 
 Putting it all together here is an example of an option with one arguments that must happen exactly once.
