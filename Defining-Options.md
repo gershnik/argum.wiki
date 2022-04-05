@@ -2,7 +2,7 @@
 
 Defining options is conceptually very simple. You need to create and configure an `Option` (or `WOption`) object and add it to a parser via its `add()` method. An option definition consists of:
 
-* A set of names such as: `"-C", "--cd", "--directory"`. The names are the only required part of an option, so they must be passed in the constructor. Order of names doesn't matter except for which one is the **first one**. The first name (also called the _main name_) is used as the identifier of the option when it needs to be referred to in other contexts. It is also the one displayed in the usage string (produced by `formatUsage`). All names are shown in help (produced by `formatHelp`). Names must start with one of the option prefixes configured for the parser.
+* A set of names such as: `"-c", "--cd", "--directory"`. The names are the only required part of an option, so they must be passed in the constructor. Order of names doesn't matter except for which one is the **first one**. The first name (also called the _main name_) is used as the identifier of the option when it needs to be referred to in other contexts. It is also the one displayed in the usage string (produced by `formatUsage`). All names are shown in help (produced by `formatHelp`). Names must start with one of the option prefixes configured for the parser.
 
 * A _handler_, which is a function object (often a lambda) that is invoked when the option is encountered during parsing out. A handler is not strictly required - if you don't provide one a default handler simply does nothing. Since doing nothing for an option is rare (but happens) usually you do need to provide one. The handler also indicates whether the option accepts an argument and, if so, whether the argument is optional. It works like this:
   * If the handler doesn't have arguments then the option doesn't have an argument.
@@ -16,6 +16,8 @@ Defining options is conceptually very simple. You need to create and configure a
 * A name for the argument. This name is used as a placeholder for the argument in the generated usage string and help (e.g. output of `formatSyntax` and `formatHelp` methods). If not specified, by default it is set to `ARG`. Obviously this is only relevant for options that have an argument.
 
 * Allowed number of occurrences. By default it is "zero or more", that is unrestricted. You can change that to anything you want including "once", "from 2 to 5" etc. Note that some people consider a "required option" to be a violation of normal command line expectations.
+
+* Whether the option should require its argument to be "attached". Given options `-f` and `--foo` usually the arguments can be specified either _detached_ like: `-f ARG` and `--foo ARG` or _attached_ like: `-fARG` and `--foo=ARG`. You can choose to only allow the second syntax. This can be handy if your option argument is itself optional and you also have positional arguments. See [below](#Requiring_attached_argument)
 
 
 Putting it all together here is an example of an option with one arguments that must happen exactly once.
@@ -100,6 +102,49 @@ Usage: ./prog [--format [FORMAT]] [--help]
 options:
   --format [FORMAT]  some kind of format, default is tgz
   --help, -h         show this help message and exit
+
+```
+
+## Requiring attached argument
+
+Consider what would happen if you have an option, say, `--compress` that accepts an optional argument (perhaps compression algorithm) and you also have [[positional arguments]] like filenames. What does command line like 
+```console
+$ ./prog --compress file1.txt file2.txt
+``` 
+mean? Is `file1.txt` an argument to `--compress ` or a filename? Most other libraries will say it is a detached argument to `--compress ` and by default Argum does the same. Using command line above will likely result in "unknown algorithm file1.txt" error from your application. The usual workaround if you want `file1.txt` to be positional is to put `--` before positional arguments, like this: 
+```console
+$ ./prog --compress -- file1.txt file2.txt
+``` 
+This works but is kind of ugly and can be unexpected to some users. 
+
+Argum allows you to __require__ that option argument be specified only using attached syntax. A detached argument will be interpreted as positional in this case. So both of these will work
+
+```console
+$ ./prog --compress file1.txt file2.txt
+$ ./prog --compress=gzip file1.txt file2.txt
+``` 
+To configure the option like this all you need to do is to call `requireAttachedArgument(true)` when configuring an option. 
+
+```cpp
+parser.add(
+        Option("--compress").   
+        argName("ALGORITHM"). 
+        requireAttachedArgument(true).
+        help("compress output using given algorithm (gzip by default)"). 
+        handler([&](const std::optional<std::string_view> & value) {
+            ...
+    }));
+```
+
+Now the help for this option will also indicate the required syntax
+
+```console
+$ ./prog --help                                         
+Usage: ./prog [--compress [ALGORITHM]] [--help]
+
+options:
+  --compress[=ALGORITHM]  compress output using given algorithm (gzip by default)
+  --help, -h              show this help message and exit
 
 ```
 
