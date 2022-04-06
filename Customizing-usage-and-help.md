@@ -10,6 +10,13 @@ Parser parser;
 //use default layout
 HelpFormatter formatter(parser, argc ? argv[0] : "prog");
 //use default layout explicitly
-HelpFormatter formatter(parser, argc ? argv[0] : "prog", HelpFormatter::defaultLayout);
+HelpFormatter formatter1(parser, argc ? argv[0] : "prog", HelpFormatter::defaultLayout);
 ```
+
+Public methods of `HelpFormatter` are described below:
+
+| Function                                 | Semantics 
+| --------------------                     | -------------
+| `formatUsage()`                          | Produces usage string.  
+| `formatUsage(const optional<string> & subCommand)` | If the parser has a [[subcommand| Subcommands]] registered via `addSubcommand`
 
