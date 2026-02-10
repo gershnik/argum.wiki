@@ -6,6 +6,7 @@
 &nbsp;&nbsp;&nbsp;&nbsp;**[[Error Handling]]** \
 &nbsp;&nbsp;&nbsp;&nbsp;**[[Thread Safety]]** \
 **[[Adding Help]]** \
+**[[Adding Color]]** \
 **[[Defining options]]** \
 **[[Positional arguments]]** \
 **[[Reporting errors from handlers]]** \
