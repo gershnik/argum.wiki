@@ -95,6 +95,28 @@ Refer to `Color` enum for possible values.
 
 ### Custom colorizers
 
+If you don't like the default coloring scheme it is easy to define your own.
+Here is an example of something approximating `uv` style
 
+```cpp
+constexpr ColorScheme myColorScheme {
+    .heading =              makeColor<Color::bold, Color::green>(),
+    .progName =             makeColor<Color::bold, Color::cyan>(),
+    .shortOptionInUsage =   makeColor<Color::cyan>(),
+    .longOptionInUsage =    makeColor<Color::cyan>(),
+    .optionArgInUsage =     makeColor<Color::cyan>(),
+    .positionalInUsage =    makeColor<Color::cyan>(),
+    .shortOption =          makeColor<Color::bold, Color::cyan>(),
+    .longOption =           makeColor<Color::bold, Color::cyan>(),
+    .optionArg =            makeColor<Color::bold, Color::cyan>(),
+    .positional =           makeColor<Color::bold, Color::cyan>(),
+    .error =                defaultColorScheme().error,
+    .warning =              defaultColorScheme().warning,
+};
+
+auto myColorizer = Colorizer{myColorScheme};
+```
+
+(For `wchar_t` use `WColorScheme`, `makeWColor` and `defaultWColorScheme `)
 
 
