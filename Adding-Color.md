@@ -37,27 +37,36 @@ to call `environmentColorStatus` and `colorizerForFile`. What they do, and how t
 
 In order to use colors in the output you need to:
 
-1. Find out whether the user wants you [**not** to do it](https://no-color.org), or, alternatively, [requires you to do it](https://force-color.org) no matter what.
-2. Find out whether the output terminal does, in fact, support colors
-3. Find out whether your output actually goes to the terminal (as opposed to being redirected to a file or a pipe)
-4. If you decide to use colors, tell what colors to use to `formatUsage` and/or `formatHelp`
-5. Optionally, use the same info to color _your own output_
+1. Find out information about your application environment:
+  * Whether the user wants you [**not** to color](https://no-color.org), or, alternatively, [requires you to color](https://force-color.org) no matter what
+  * Whether the current terminal does, in fact, support colors.
+2. Given the info above, find out whether sending output to the _desired destination_ should be colored. For example,
+  normally, you don't want to color if your output is being redirected to a file or a pipe unless the user forces you to.
+3. If you decide to use colors, tell what colors to use to `formatUsage` and/or `formatHelp`
+4. Optionally, use the same info to color _your own output_
 
-The first two items are answered by calling `environmentColorStatus()` function. It returns a `ColorStatus` enum which can be:
+The first item is handled by calling `environmentColorStatus()` function. It returns a `ColorStatus` enum which can be:
 
 | Value         | Meaning
 |---------------|--------------------
 | **unknown**   | Uh-oh, `environmentColorStatus()` cannot figure it out.
-| **forbidden** | Don't use colors. Either the user doesn't want you to, or the terminal does not support them
+| **forbidden** | Don't use colors. Either the user doesn't want you to, or the terminal does not support them.
 | **allowed**   | You can use colors if the output goes to the terminal.
-| **required**  | The user want's you to use colors, no matter what.
+| **required**  | The user wants you to use colors, no matter what.
 
-To answer the 3rd question alone, Argum provides `bool isAtTty(FILE * fp)` call. The name derives from classic 
-Unix `isatty` function that tells whether a file descriptor refers to a terminal. Note that the argument is a `FILE *`.
-Normally you would pass `stdout` or `stderr` to it depending on where your output is going to go. 
+To answer the 2nd question, Argum provides `bool shouldUseColor(ColorStatus envColorStatus, FILE * fp)` call. 
+The first argument to this function is the `ColorStatus` usually returned from `environmentColorStatus()`. 
+The second argument is a `FILE *` into which you plan to send the output. Normally you would pass `stdout` or `stderr` to it.
+The answer is a simple boolean - it tells you whether to use color or not.
 
-To deal with the 4th item you need to pass an instance of `Colorizer` (or `WColorizer` for `wchar_t`) class 
+Note that the only portable way to refer to an output destination in C++ is via `FILE *`. If you use some unrelated
+mechanism, Windows `HANDLE` perhaps, you would need to implement something like `shouldUseColor` for it.
+
+To deal with the 3rd item you need to pass an instance of `Colorizer` (or `WColorizer` for `wchar_t`) class 
 to `formatUsage`/`formatHelp`. A default-constructed `Colorizer` is a no-op - it does not produce any colors.
+
+A default `Colorizer` - it uses color scheme shamelessly borrowed from Python 3.14 Argparse module - can be obtained
+by calling `defaultColorizer()` (or `defaultWColorizer()`) function.
 
 
 
