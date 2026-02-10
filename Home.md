@@ -7,6 +7,7 @@ This is work in progress. Currently available:
   * [[Error Handling]]
   * [[Thread Safety]]
 * [[Adding Help]]
+* [[Adding Color]]
 * [[Defining options]]
 * [[Positional arguments]]
 * [[Reporting errors from handlers]]
