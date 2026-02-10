@@ -59,6 +59,7 @@ command line was validated like most other parsers do. Thus when the handler for
 
 ## Further Reading
 
+[[Adding Color]] \
 [[Defining Options]] \
 [[Positional Arguments]]
 
