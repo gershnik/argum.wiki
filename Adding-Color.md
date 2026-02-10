@@ -108,7 +108,7 @@ constexpr ColorScheme myColorScheme {
     .positionalInUsage =    makeColor<Color::cyan>(),
     .shortOption =          makeColor<Color::bold, Color::cyan>(),
     .longOption =           makeColor<Color::bold, Color::cyan>(),
-    .optionArg =            makeColor<Color::bold, Color::cyan>(),
+    .optionArg =            makeColor<Color::cyan>(),
     .positional =           makeColor<Color::bold, Color::cyan>(),
     .error =                defaultColorScheme().error,
     .warning =              defaultColorScheme().warning,
