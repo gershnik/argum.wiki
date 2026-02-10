@@ -9,7 +9,7 @@ The basic structure of using Argum parser is as follows
 If you want to use exceptions (see [Error reporting mode][2] and [[Error Handling]]), the basic scaffolding looks something like this
 
 ```cpp
-#include <argum/parser.h>
+#include <argum/argum.h>
 //or #include "argum.h" if you use a single header distribution
 //or import Argum; if you use module distribution
 
@@ -69,7 +69,7 @@ unexpected argument: foo
 Usage: ./prog
 ```
 
-As you can see, the program accepts no command line arguments at all. Note, that unlike some other parsers, Argum does not automatically add `--help` option. You can see how to add it on the [[Adding Help]] page.
+As you can see, the program accepts no command line arguments at all. Note, that unlike some other parsers, Argum does not automatically add `--help` option. You can see how to add it on the [[Adding Help]] page. The output also has no color - you can learn how to add it on [[Adding Color]] page.
 
 This example demonstrates the basics of handling errors and displaying usage information to the user. All errors produced during parsing are reported via classes derived from `ParsingException` (itself a subclass of `std::exception`). These errors are thrown in exception mode or returned in the `Expected` return value. See [[Handling Errors]] for more details.
 
@@ -105,6 +105,7 @@ Most of the examples in this wiki are using narrow `char`s for simplicity. You c
 [[Error Handling]] \
 [[Thread Safety]] \
 [[Adding Help]] \
+[[Adding Color]] \
 [[Defining Options]] \
 [[Positional Arguments]]
 
