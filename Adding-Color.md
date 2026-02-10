@@ -68,5 +68,33 @@ to `formatUsage`/`formatHelp`. A default-constructed `Colorizer` is a no-op - it
 A default `Colorizer` - it uses color scheme shamelessly borrowed from Python 3.14 Argparse module - can be obtained
 by calling `defaultColorizer()` (or `defaultWColorizer()`) function.
 
+Because 2nd and 3rd items are commonly done together, Argum provides a convenience call: 
+`Colorizer colorizerForFile(ColorStatus envColorStatus, FILE * fp)`. All it does is this:
+
+```cpp
+Colorizer colorizerForFile(ColorStatus envColorStatus, FILE * fp) {
+    if (shouldUseColor(envColorStatus, fp))
+        return defaultColorizer();
+    return {};
+}
+```
+
+### Coloring your own output
+
+You can reuse the Argum machinery to color your own output. The example at the beginning of this page
+does so for the exception message. `Colorizer` provides convenience methods `error()` and `warning` that
+wrap a given string in necessary ANSI sequences. There are other methods you can reuse, if desired.
+
+You can also wrap any text in a custom color using `colorize` function. You use it like this:
+
+```cpp
+std::string colored = colorize<Color::bold, Color::magenta>("my string");
+```
+
+Refer to `Color` enum for possible values.
+
+### Custom colorizers
+
+
 
 
