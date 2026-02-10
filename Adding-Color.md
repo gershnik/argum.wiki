@@ -1,0 +1,2 @@
+Argum itself deliberately doesn't do output - there are many different ways of printing strings and it doesn't know which one
+is appropriate to your application. Instead methods like `formatUsage` and `formatHelp` give you strings to print. 
