@@ -79,6 +79,8 @@ Colorizer colorizerForFile(ColorStatus envColorStatus, FILE * fp) {
 }
 ```
 
+For `wchar_t` there is a similar `wideColorizerForFile`
+
 ### Coloring your own output
 
 You can reuse the Argum machinery to color your own output. The example at the beginning of this page
